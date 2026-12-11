@@ -9,7 +9,7 @@ using Dalamud.Interface.Windowing;
 
 namespace XIVMechSim.Windows.Learn;
 
-// Step Ã— result Ã— timing Ã— distance for the last judged run. Opens by itself after an Exam, since
+// Step × result × timing × distance for the last judged run. Opens by itself after an Exam, since
 // the Exam shows nothing during the run.
 internal sealed class LessonReportWindow : Window, IDisposable
 {
@@ -156,4 +156,5 @@ internal sealed class LessonReportWindow : Window, IDisposable
         _ => "Mechanic failed",
     };
 }
+
 

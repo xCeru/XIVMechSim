@@ -91,7 +91,7 @@ public sealed partial class AsuMainWindow
         if (lesson is { } l)
         {
             var role = LearnRole();
-            Muted($"{l.Steps.Count} steps Â· {Plugin.Mastery.MasteredCount(l, role)} mastered as {ScenarioSetupUi.RoleLabels[(int)role + 1]}{(l.Toolbox != null ? " Â· toolbox synced" : "")}{(ReplaySeed(l, role) is { } replay ? $" Â· replays the toolbox's roll (seed {replay})" : "")} Â· sources:");
+            Muted($"{l.Steps.Count} steps · {Plugin.Mastery.MasteredCount(l, role)} mastered as {ScenarioSetupUi.RoleLabels[(int)role + 1]}{(l.Toolbox != null ? " · toolbox synced" : "")}{(ReplaySeed(l, role) is { } replay ? $" · replays the toolbox's roll (seed {replay})" : "")} · sources:");
             foreach (var source in l.Sources)
                 if (ImGui.SmallButton($"{source.Label} â†—##{source.Url}")) Util.OpenLink(source.Url);
             if (LearnSession.LastReport is { } report)
@@ -119,7 +119,7 @@ public sealed partial class AsuMainWindow
         if (runner.Active is { } active)
         {
             using (AsuTheme.PushTextColor(AsuTheme.Accent))
-                ImGui.TextUnformatted($"Drilling: {active.Step.Title ?? MasteryStore.StepId(active.Step.Key)} Â· run {runner.Runs} Â· {Plugin.Mastery.Streak(active.Lesson, active.Role, active.Step.Key)}/{MasteryStore.HitsToMaster}");
+                ImGui.TextUnformatted($"Drilling: {active.Step.Title ?? MasteryStore.StepId(active.Step.Key)} · run {runner.Runs} · {Plugin.Mastery.Streak(active.Lesson, active.Role, active.Step.Key)}/{MasteryStore.HitsToMaster}");
             ImGui.SameLine();
             if (ImGui.SmallButton("End drill")) runner.End();
             return;
@@ -136,7 +136,7 @@ public sealed partial class AsuMainWindow
 
     private string? LearnRefusal(IScenario scenario, Lesson? lesson, bool inSession)
     {
-        if (inSession) return "Learn is solo only: a session runs at 1Ã— with every seat played.";
+        if (inSession) return "Learn is solo only: a session runs at 1× with every seat played.";
         if (LearnSession.Current is { Ended: false }) return "A lesson is already running.";
         if (Picker.SelectedAi == null) return "Learn needs a strat.";
         if (lesson == null && learnLevel != LearnLevel.Observe && !Plugin.Practice.Chaining) return "This strat has no lesson yet; Observe is the only level that works without one.";
@@ -227,4 +227,5 @@ public sealed partial class AsuMainWindow
         return player.Exists ? PartyPresets.SkipRoleForJob(player.ClassJob) : Plugin.Game.World.Party.PlayerRole;
     }
 }
+
 

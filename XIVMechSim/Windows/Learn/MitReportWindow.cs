@@ -8,7 +8,7 @@ using Dalamud.Interface.Windowing;
 
 namespace XIVMechSim.Windows.Learn;
 
-// Mechanic Ã— expected Ã— used Ã— deviation for the last run, the player's column only.
+// Mechanic × expected × used × deviation for the last run, the player's column only.
 internal sealed class MitReportWindow : Window
 {
     public MitReportWindow() : base("Mitigation report###AsuMechMitReport")
@@ -64,4 +64,5 @@ internal sealed class MitReportWindow : Window
                 ImGui.TextWrapped($"Off plan: {string.Join(", ", off.Select(u => $"{MitCatalog.Find(u.ActionId)?.Name} @ {u.Time:0}s"))}");
     }
 }
+
 

@@ -71,7 +71,7 @@ internal sealed class TimelinePanel : Window
         draw.AddRectFilled(pos, pos + new Vector2(width, height), AsuTheme.U32(AsuTheme.Window with { W = 0.9f }), 8f * scale);
         draw.AddRect(pos, pos + new Vector2(width, height), AsuTheme.U32(AsuTheme.Line), 8f * scale);
         var cursor = pos + padding;
-        draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), $"Timeline Â· {now:0.0}s");
+        draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), $"Timeline · {now:0.0}s");
         cursor.Y += lineHeight;
         if (items.Count == 0) draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), "Nothing more on the timeline.");
         foreach (var item in items)
@@ -92,4 +92,5 @@ internal sealed class TimelinePanel : Window
         ImGui.Dummy(new Vector2(width, height));
     }
 }
+
 

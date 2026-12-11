@@ -194,7 +194,7 @@ internal sealed class MultiplayerUi
                              "Pick a different server in Settings.");
     }
 
-    internal static string PingSuffix(string url) => RelayPings.Of(url) is { } ms ? $" Â· {ms:F0} ms" : "";
+    internal static string PingSuffix(string url) => RelayPings.Of(url) is { } ms ? $" · {ms:F0} ms" : "";
 
     internal static void DrawServerStatus(RelayServerStatus.Reachability state)
     {
@@ -256,7 +256,7 @@ internal sealed class MultiplayerUi
         }
         else
         {
-            ImGui.TextUnformatted($"Joined {mp.SessionCode} Â· host {mp.Session.NameOf(mp.Session.HostId)}");
+            ImGui.TextUnformatted($"Joined {mp.SessionCode} · host {mp.Session.NameOf(mp.Session.HostId)}");
         }
 
         ImGui.SameLine();
@@ -490,4 +490,5 @@ internal sealed class MultiplayerUi
         ImGui.EndPopup();
     }
 }
+
 

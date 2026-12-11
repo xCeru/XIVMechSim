@@ -115,7 +115,7 @@ public sealed partial class AsuMainWindow
     {
         var groups = Catalog.PhaseGroupsOf(zone);
         var items = groups.Select(g => g.Count > 1
-            ? new TabRowItem(g[0].Phase.Name, Tooltip: string.Join(" Â· ", g.Select(s => s.Name)))
+            ? new TabRowItem(g[0].Phase.Name, Tooltip: string.Join(" · ", g.Select(s => s.Name)))
             : new TabRowItem(g[0].DisplayName(),
                 Tooltip: Pickable(g[0], out var why) ? BestStreakText(g[0]).TrimStart(' ', '·') is { Length: > 0 } best ? best : null : why)).ToList();
         var selected = -1;
@@ -164,7 +164,7 @@ public sealed partial class AsuMainWindow
         if (Selected is not { } scenario) return;
         var length = scenario.Duration is { } d ? FormatTime(d) : "length unknown";
         var best = BestStreakText(scenario);
-        Muted($"{scenario.Phase.Zone.Name} Â· {length}{best}");
+        Muted($"{scenario.Phase.Zone.Name} · {length}{best}");
 
         var practice = Plugin.Practice;
         if (inSession)
@@ -208,4 +208,5 @@ public sealed partial class AsuMainWindow
 
     private static string FormatTime(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 }
+
 

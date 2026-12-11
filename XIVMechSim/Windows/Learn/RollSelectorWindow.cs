@@ -48,7 +48,7 @@ internal sealed class RollSelectorWindow : Window
         }
         var strat = picker.Strat >= 0 && picker.Strat < scenario.AiStrats.Count ? scenario.AiStrats[picker.Strat] : null;
         var key = RollHistory.Key(scenario, strat);
-        ImGui.TextUnformatted($"{scenario.FullName()}{(strat is null ? "" : $" Â· {strat.Name}")}");
+        ImGui.TextUnformatted($"{scenario.FullName()}{(strat is null ? "" : $" · {strat.Name}")}");
         var runs = Plugin.Rolls.Runs(key);
         using (AsuTheme.PushTextColor(AsuTheme.Muted))
             ImGui.TextUnformatted($"{runs.Count} finished run{(runs.Count == 1 ? "" : "s")}, {runs.Count(r => !r.Clean)} failed");
@@ -113,4 +113,5 @@ internal sealed class RollSelectorWindow : Window
         pinnedLabel = null;
     }
 }
+
 

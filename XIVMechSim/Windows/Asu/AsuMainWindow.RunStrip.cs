@@ -52,8 +52,8 @@ public sealed partial class AsuMainWindow
         ImGui.Dummy(new Vector2(radius * 2f, lineHeight));
         ImGui.SameLine();
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(scenario is null ? "AsuMech" : $"{scenario.Phase.Zone.ShortName} Â· {scenario.DisplayName()}");
-        var status = $"{label} Â· {runElapsed:mm\\:ss} Â· {StreakText(scenario)}{(Plugin.Practice.AutoRestart ? " Â· loop" : Plugin.Practice.RunToEnd ? " Â· run to end" : Plugin.Practice.WholePhase ? " Â· whole phase" : "")}{(watch != null ? " Â· watching" : "")}{(Windows.Learn.LearnSession.Current is { Ended: false } learn ? $" Â· {learn.Level.ToString().ToLowerInvariant()}" : "")}";
+        ImGui.TextUnformatted(scenario is null ? "AsuMech" : $"{scenario.Phase.Zone.ShortName} · {scenario.DisplayName()}");
+        var status = $"{label} · {runElapsed:mm\\:ss} · {StreakText(scenario)}{(Plugin.Practice.AutoRestart ? " · loop" : Plugin.Practice.RunToEnd ? " · run to end" : Plugin.Practice.WholePhase ? " · whole phase" : "")}{(watch != null ? " · watching" : "")}{(Windows.Learn.LearnSession.Current is { Ended: false } learn ? $" · {learn.Level.ToString().ToLowerInvariant()}" : "")}";
         Flow.SameLineIfFits(Flow.TextWidth(status));
         Muted(status);
 
@@ -125,4 +125,5 @@ public sealed partial class AsuMainWindow
         ImGui.Dummy(new Vector2(width, height + scale));
     }
 }
+
 

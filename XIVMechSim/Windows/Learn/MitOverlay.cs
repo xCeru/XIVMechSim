@@ -63,7 +63,7 @@ internal sealed class MitOverlay : Window
         draw.AddRectFilled(pos, pos + new Vector2(width, height), AsuTheme.U32(AsuTheme.Window with { W = 0.9f }), 8f * scale);
         draw.AddRect(pos, pos + new Vector2(width, height), AsuTheme.U32(AsuTheme.Line), 8f * scale);
         var cursor = pos + padding;
-        draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), $"Mit Â· {training.Column} ({training.Job}) Â· {training.Plan?.Plan}");
+        draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), $"Mit · {training.Column} ({training.Job}) · {training.Plan?.Plan}");
         cursor.Y += lineHeight;
         if (items.Count == 0) draw.AddText(cursor, AsuTheme.U32(AsuTheme.Muted), "No more items in this phase.");
         foreach (var (item, i) in items.Select((it, i) => (it, i)))
@@ -91,4 +91,5 @@ internal sealed class MitOverlay : Window
         ImGui.Dummy(new Vector2(width, height));
     }
 }
+
 

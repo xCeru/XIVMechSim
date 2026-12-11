@@ -76,7 +76,7 @@ internal sealed class SupportWindow : Window
     private void DrawPix(float width)
     {
         ImGui.TextUnformatted("Pix");
-        using (AsuTheme.PushTextColor(AsuTheme.Muted)) ImGui.TextUnformatted("Brasil Â· escaneie ou copie a chave");
+        using (AsuTheme.PushTextColor(AsuTheme.Muted)) ImGui.TextUnformatted("Brasil · escaneie ou copie a chave");
 
         var texture = Plugin.TextureProvider.GetFromManifestResource(typeof(SupportWindow).Assembly, PixQrResource);
         if (texture.TryGetWrap(out var wrap, out _))
@@ -134,4 +134,5 @@ internal sealed class SupportWindow : Window
         ImGui.PopFont();
     }
 }
+
 

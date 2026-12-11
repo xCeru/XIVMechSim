@@ -83,7 +83,7 @@ internal sealed class MitTraining : IDisposable
         Session = new MitSession(expectations, TargetRole, RecastOf);
         Session.ItemResolved += OnItemResolved;
         LastReport = null;
-        LastReportTitle = $"{p.Scenario.Name} Â· {column} ({job})";
+        LastReportTitle = $"{p.Scenario.Name} · {column} ({job})";
     }
 
     // The bots' columns of the plan, as sim statuses on the world's clock; the player's column is theirs.
@@ -197,4 +197,5 @@ internal sealed class MitTraining : IDisposable
         if (ReferenceEquals(Instance, this)) Instance = null;
     }
 }
+
 

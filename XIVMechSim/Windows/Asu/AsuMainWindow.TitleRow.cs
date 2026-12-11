@@ -23,7 +23,7 @@ public sealed partial class AsuMainWindow
         var (label, color) = RunState.Status(game, Selected);
         ImGui.SameLine();
         using (AsuTheme.PushTextColor(color))
-            ImGui.TextUnformatted($"Â· {label}");
+            ImGui.TextUnformatted($"· {label}");
         if (game.LastRun is { Issues.Count: > 0 } run && ImGui.IsItemHovered())
         {
             ImGui.BeginTooltip();
@@ -79,7 +79,7 @@ public sealed partial class AsuMainWindow
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted("AsuMech");
         var (label, color) = RunState.Status(game, Selected);
-        var status = $"Â· {label}";
+        var status = $"· {label}";
         Flow.SameLineIfFits(Flow.TextWidth(status));
         using (AsuTheme.PushTextColor(color))
             ImGui.TextUnformatted(status);
@@ -106,4 +106,5 @@ public sealed partial class AsuMainWindow
         return clicked;
     }
 }
+
 

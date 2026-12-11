@@ -113,7 +113,7 @@ public sealed partial class AsuMainWindow
             if (inSession && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
                 ImGui.SetTooltip(SessionDisabledReason);
         }
-        Muted($"{(inSession ? "Session" : SoloSelected ? "Solo" : "Party")} Â· Speed {game.EventTimeScale:0.##}Ã— Â· Seed {(Picker.Seed is { } seed ? seed.ToString() : "random")}");
+        Muted($"{(inSession ? "Session" : SoloSelected ? "Solo" : "Party")} · Speed {game.EventTimeScale:0.##}× · Seed {(Picker.Seed is { } seed ? seed.ToString() : "random")}");
     }
 
     private static readonly string[] AssistLabels = ["None", "Reminder", "Strict"];
@@ -163,7 +163,7 @@ public sealed partial class AsuMainWindow
         if (plan != null)
         {
             ImGui.SameLine();
-            Muted($"{plan.Source.Title} Â· {string.Join(", ", plan.Source.Credits)}");
+            Muted($"{plan.Source.Title} · {string.Join(", ", plan.Source.Credits)}");
         }
         if (Windows.Learn.MitTraining.Instance?.LastReport != null)
         {
@@ -211,4 +211,5 @@ public sealed partial class AsuMainWindow
 #endif
     }
 }
+
 

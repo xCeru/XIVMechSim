@@ -75,7 +75,7 @@ public sealed partial class AsuMainWindow
             }
             ImGui.EndChild();
         }
-        Muted("â†‘â†“ move Â· Enter selects Â· Start runs");
+        Muted("â†‘â†“ move · Enter selects · Start runs");
         if (ImGui.IsKeyPressed(ImGuiKey.Escape)) ImGui.CloseCurrentPopup();
         ImGui.EndPopup();
     }
@@ -103,4 +103,5 @@ public sealed partial class AsuMainWindow
         ImGui.CloseCurrentPopup();
     }
 }
+
 

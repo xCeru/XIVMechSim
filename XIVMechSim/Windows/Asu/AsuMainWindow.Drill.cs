@@ -22,7 +22,7 @@ public sealed partial class AsuMainWindow
         => $"streak {Plugin.Practice.Streak}{(Plugin.Drill.StreakTarget is { } t ? $"/{t}" : "")}{(scenario is null ? "" : BestStreakText(scenario))}";
 
     private static string BestStreakText(IScenario scenario)
-        => Plugin.Drill.BestOf(scenario.FullName()) is var best and > 0 ? $" Â· best {best}" : "";
+        => Plugin.Drill.BestOf(scenario.FullName()) is var best and > 0 ? $" · best {best}" : "";
 
     private static string DrillLabel() => $"Drill: {(Plugin.Drill.StreakTarget is { } t ? t.ToString() : "off")}##drill";
 
@@ -66,4 +66,5 @@ public sealed partial class AsuMainWindow
         ImGui.Dummy(Vector2.Zero);
     }
 }
+
 

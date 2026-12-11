@@ -128,7 +128,7 @@ internal sealed class LessonAuthoringWindow : Window
     private void DrawSession(LearnSession session)
     {
         var lesson = session.Lesson;
-        ImGui.TextUnformatted($"{session.Scenario.GetType().Name} / {session.Strat.Name} Â· {session.Level} as {session.Role}{(lesson is null ? " Â· no lesson" : lesson.Draft ? " Â· draft" : "")}");
+        ImGui.TextUnformatted($"{session.Scenario.GetType().Name} / {session.Strat.Name} · {session.Level} as {session.Role}{(lesson is null ? " · no lesson" : lesson.Draft ? " · draft" : "")}");
         if (session.Director.Current is not { } current)
         {
             Muted("Waiting for the strat's next order to the player's slot.");
@@ -136,13 +136,13 @@ internal sealed class LessonAuthoringWindow : Window
         }
         var key = current.Order.Key;
         var line = key.Source.LastIndexOf(':') is var at and >= 0 ? key.Source[(at + 1)..] : "?";
-        ImGui.TextUnformatted($"Step key: {key.StratClass}@{key.Time:0.##} (line {line}){(key.Method is { } m ? $" Â· {m}" : "")}");
+        ImGui.TextUnformatted($"Step key: {key.StratClass}@{key.Time:0.##} (line {line}){(key.Method is { } m ? $" · {m}" : "")}");
         ImGui.SameLine();
         if (ImGui.SmallButton("Copy key##step-key"))
             ImGui.SetClipboardText($"{{ \"key\": {{ \"cls\": \"{key.StratClass}\", \"time\": {key.Time.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}, \"line\": {line} }}, \"title\": \"{key.Method ?? ""}\", \"rule\": \"\" }}");
         var player = game.World.Party.Player?.Position;
         var distance = player is { } p ? Vector3.Distance(new Vector3(p.X, 0f, p.Z), new Vector3(current.Order.Target.X, 0f, current.Order.Target.Z)) : float.NaN;
-        Muted($"target ({current.Order.Target.X:0.0}, {current.Order.Target.Z:0.0}) Â· {distance:0.0} yalms away Â· tolerance {current.Evaluation.Tolerance:0.0} Â· deadline {current.Evaluation.Deadline:0.0}s (now {game.World.Events.Elapsed:0.0}s){(current.Evaluation.Result is { } r ? $" Â· {r}" : "")}");
+        Muted($"target ({current.Order.Target.X:0.0}, {current.Order.Target.Z:0.0}) · {distance:0.0} yalms away · tolerance {current.Evaluation.Tolerance:0.0} · deadline {current.Evaluation.Deadline:0.0}s (now {game.World.Events.Elapsed:0.0}s){(current.Evaluation.Result is { } r ? $" · {r}" : "")}");
         if (current.Step is { } step)
         {
             ImGui.TextWrapped($"rule: {current.Rule ?? "â€”"}");
@@ -162,7 +162,7 @@ internal sealed class LessonAuthoringWindow : Window
         {
             var own = target == session.Role.ToString();
             using (own ? AsuTheme.PushTextColor(AsuTheme.Ok) : null)
-                ImGui.TextUnformatted($"  {current.Order.IssuedAt - time,5:0.0}s before Â· {kind} {name}{(target is null ? "" : own ? " on you" : $" on {target}")}");
+                ImGui.TextUnformatted($"  {current.Order.IssuedAt - time,5:0.0}s before · {kind} {name}{(target is null ? "" : own ? " on you" : $" on {target}")}");
         }
     }
 
@@ -189,4 +189,5 @@ internal sealed class LessonAuthoringWindow : Window
         using (AsuTheme.PushTextColor(AsuTheme.Muted)) ImGui.TextWrapped(text);
     }
 }
+
 

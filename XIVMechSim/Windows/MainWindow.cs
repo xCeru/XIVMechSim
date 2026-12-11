@@ -555,7 +555,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
     {
         var (label, color) = RunStatus(game);
         ImGui.SameLine(0f, 8f * ImGuiHelpers.GlobalScale);
-        ImGui.TextColored(color, $"Â· {label}");
+        ImGui.TextColored(color, $"· {label}");
         if (game.LastRun is not { Issues.Count: > 0 } run || !ImGui.IsItemHovered()) return;
         ImGui.BeginTooltip();
         foreach (var issue in run.Issues)
@@ -899,4 +899,5 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
         ImGui.PopStyleColor();
     }
 }
+
 
