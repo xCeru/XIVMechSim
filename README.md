@@ -59,7 +59,7 @@ While simulating:
 Add this custom repository in Dalamud (`/xlsettings` → Experimental → Custom Plugin Repositories), then install XIVMechSim from the plugin installer:
 
 ```
-https://raw.githubusercontent.com/YOUR_USERNAME/XIVMechSim/xivmechsim-release/pluginmaster.json
+https://raw.githubusercontent.com/xCeru/XIVMechSim/xivmechsim-release/pluginmaster.json
 ```
 
 *(Replace `YOUR_USERNAME` with your GitHub username after forking/pushing)*
