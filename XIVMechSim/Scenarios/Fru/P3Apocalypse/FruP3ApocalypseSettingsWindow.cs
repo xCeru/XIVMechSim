@@ -16,6 +16,8 @@ public sealed class FruP3ApocalypseSettingsWindow
             SettingsGrid.FightOnlyNote();
             DrawStart();
             DrawRotation();
+            DrawSwap();
+            DrawForceSwap();
             DrawSpiritTaker();
             SettingsGrid.End();
         }
@@ -25,7 +27,9 @@ public sealed class FruP3ApocalypseSettingsWindow
     {
         Overrides.Rotation = null;
         Overrides.Clockwise = null;
+        Overrides.Swap = null;
         Overrides.SpiritTakerTarget = null;
+        Overrides.ForceSwapTarget = null;
     }
 
     private void DrawStart()
@@ -50,6 +54,30 @@ public sealed class FruP3ApocalypseSettingsWindow
         if (ImGui.RadioButton("CCW##apocrot", v == false)) Overrides.Clockwise = false;
     }
 
+    private void DrawSwap()
+    {
+        var v = Overrides.Swap;
+        SettingsGrid.Row("Water swap:");
+        if (ImGui.RadioButton("Auto##apocswap", v == null)) Overrides.Swap = null;
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Freepoc##apocswap", v == false)) Overrides.Swap = false;
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Permaswap##apocswap", v == true)) Overrides.Swap = true;
+    }
+
+    private void DrawForceSwap()
+    {
+        var v = Overrides.ForceSwapTarget;
+        SettingsGrid.Row("Force swap:");
+        if (ImGui.RadioButton("Auto##apocforceswap", v == null)) Overrides.ForceSwapTarget = null;
+        foreach (var role in PerRole.All)
+        {
+            ImGui.SameLine();
+            if (ImGui.RadioButton($"{SettingsGrid.RoleLabel(role)}##apocforceswap", v == role))
+                Overrides.ForceSwapTarget = role;
+        }
+    }
+
     private void DrawSpiritTaker()
     {
         SettingsGrid.Row("Spirit Taker:");
@@ -62,4 +90,3 @@ public sealed class FruP3ApocalypseSettingsWindow
         }
     }
 }
-

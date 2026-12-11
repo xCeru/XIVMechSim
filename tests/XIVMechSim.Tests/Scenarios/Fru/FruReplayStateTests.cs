@@ -23,7 +23,7 @@ public class FruReplayStateTests
         {
             Assert.That(FruP2DiamondDustState.FromNetworkReplay(3, true, false, 7, true, 0), Is.Not.Null);
             Assert.That(FruP2LightRampantState.FromNetworkReplay(Roles, true, false)?.Slot(7), Is.EqualTo(Roles[7]));
-            Assert.That(FruP3ApocalypseState.FromNetworkReplay([3, 0, 1, 2, 0, 1, 2, 3], 2, true)?.WaterDuration(PartyRole.MainTank), Is.EqualTo(3));
+            Assert.That(FruP3ApocalypseState.FromNetworkReplay([3, 0, 1, 2, 0, 1, 2, 3], 2, true, false)?.WaterDuration(PartyRole.MainTank), Is.EqualTo(3));
             Assert.That(FruP3UltimateRelativityState.FromNetworkReplay(
                 [RelativityDebuff.LongSupport, RelativityDebuff.ShortSupport, RelativityDebuff.MediumSupport, RelativityDebuff.LongSupport,
                  RelativityDebuff.ShortDps, RelativityDebuff.LongDps, RelativityDebuff.MediumDps, RelativityDebuff.ShortDps], true, 5, 200)?
@@ -46,7 +46,7 @@ public class FruReplayStateTests
             Assert.That(FruP2DiamondDustState.FromNetworkReplay(4, true, false, 7, true, 0), Is.Null, "a fifth icicle");
             Assert.That(FruP2LightRampantState.FromNetworkReplay([.. Roles[..7], Roles[0]], true, false), Is.Null, "a seat twice");
             Assert.That(FruP2LightRampantState.FromNetworkReplay(null, true, false), Is.Null, "no slots");
-            Assert.That(FruP3ApocalypseState.FromNetworkReplay([3, 3, 1, 2, 0, 1, 2, 3], 2, true), Is.Null, "three long waters");
+            Assert.That(FruP3ApocalypseState.FromNetworkReplay([3, 3, 1, 2, 0, 1, 2, 3], 2, true, false), Is.Null, "three long waters");
             Assert.That(FruP3UltimateRelativityState.FromNetworkReplay(
                 [RelativityDebuff.LongDps, RelativityDebuff.ShortSupport, RelativityDebuff.MediumSupport, RelativityDebuff.LongSupport,
                  RelativityDebuff.ShortDps, RelativityDebuff.LongSupport, RelativityDebuff.MediumDps, RelativityDebuff.ShortDps], true, 5, 200),

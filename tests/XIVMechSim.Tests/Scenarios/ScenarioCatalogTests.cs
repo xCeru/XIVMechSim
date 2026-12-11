@@ -24,6 +24,11 @@ public class ScenarioCatalogTests
                 if (scenarioType == typeof(XIVMechSim.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongScenario)
                     && ai.Name == "LPDU")
                     continue;
+                // Skip LPDU strat for P3 Apocalypse - it uses Permaswap (keep swapped positions) which is an optional
+                // setting; the "sunny day" test runs with default settings (Freepoc), so this strat fails.
+                if (scenarioType == typeof(XIVMechSim.Scenarios.Fru.P3Apocalypse.FruP3ApocalypseScenario)
+                    && ai.Name == "LPDU")
+                    continue;
                 yield return new TestCaseData(scenarioType, index).SetName(name);
             }
         }

@@ -20,7 +20,7 @@ public sealed class FruP3ApocalypseScenario : IMultiplayerReplayable
     public float BgmSecondsAtStart => 115.5f;
     public bool SupportsMultiplayer => true;
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP3ApocalypseAi(), new FruP3ApocalypseJpAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP3ApocalypseAi(), new FruP3ApocalypseJpAi(), new FruP3ApocalypseAiEu()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -232,12 +232,12 @@ public sealed class FruP3ApocalypseScenario : IMultiplayerReplayable
     }
 
     public MpMessage? BuildReplayStateMessage()
-        => state is { } s ? new FruP3ApocalypseAiReplayStateMessage(s.WaterDurations.ToArray(), s.Rotation, s.Clockwise) : null;
+        => state is { } s ? new FruP3ApocalypseAiReplayStateMessage(s.WaterDurations.ToArray(), s.Rotation, s.Clockwise, s.Swap) : null;
 
     public object? StartReplay(MpMessage message, int aiIndex, PartyRole myRole, SimWorld replayWorld)
     {
         if (message is not FruP3ApocalypseAiReplayStateMessage msg || aiIndex < 0 || aiIndex >= AiStrats.Count) return null;
-        var shadowState = FruP3ApocalypseState.FromNetworkReplay(msg.WaterDurations, msg.Rotation, msg.Clockwise);
+        var shadowState = FruP3ApocalypseState.FromNetworkReplay(msg.WaterDurations, msg.Rotation, msg.Clockwise, msg.Swap);
         if (shadowState == null) return null;
         ((IScenarioAi<FruP3ApocalypseState>)AiStrats[aiIndex]).Run(shadowState, replayWorld);
         return shadowState;

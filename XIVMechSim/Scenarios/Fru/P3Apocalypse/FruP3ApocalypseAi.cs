@@ -24,7 +24,9 @@ public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
     {
         state = stateParam;
         world = worldParam;
-        AdjustWaterGroups();
+        // NA strat always uses Freepoc (static positions); Permaswap is for LPDU (EU) only.
+        // Initialize slots to identity (no swaps) for Freepoc.
+        for (var i = 0; i < slots.Length; i++) slots[i] = i;
         var ai = new AiManager(world);
         if (world.Continued) ai.Move(0f, () => ByRole(BlackHaloSpot), arrivalTime: 5f);
         world.Events.FromRunStart(() => { FollowApocalypse(ai); return ai; });
@@ -46,20 +48,6 @@ public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
         ai.Move(45.15f, () => ByRole(KnockbackStack), jitter: 0f);
         ai.Move(48.4f, () => ByRole(ReturnStack), jitter: 0f);
     }
-
-    private void AdjustWaterGroups()
-    {
-        for (var i = 0; i < slots.Length; i++) slots[i] = i;
-        var supports = Adjusters(0);
-        var dps = Adjusters(4);
-        for (var i = 0; i < supports.Length; i++)
-            (slots[supports[i]], slots[dps[i]]) = (slots[dps[i]], slots[supports[i]]);
-    }
-
-    private int[] Adjusters(int start) => Enumerable.Range(0, 4)
-        .Where(duration => Enumerable.Range(start, 4).Count(i => state.WaterDurations[i] == duration) == 2)
-        .Select(duration => Enumerable.Range(start, 4).First(i => state.WaterDurations[i] == duration))
-        .ToArray();
 
     private int Slot(PartyRole role, bool adjusted = true) => adjusted ? slots[(int)role] : (int)role;
     private bool SupportGroup(PartyRole role) => Slot(role) < 4;
@@ -89,7 +77,7 @@ public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
 
     private Vector3? Spread(PartyRole role)
     {
-        var slot = Slot(role, adjusted: false);
+        var slot = Slot(role);
         var side = slot < 4 ? 1 : -1;
         var (x, z) = (slot % 4) switch
         {
@@ -103,7 +91,7 @@ public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
 
     private Vector3? PostEruption(PartyRole role)
     {
-        var slot = Slot(role, adjusted: false);
+        var slot = Slot(role);
         return Reference((slot < 4 ? 1 : -1) * (slot % 4 < 2 ? 10 : 33), 0, SpreadRotation);
     }
 
@@ -140,4 +128,3 @@ public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at)
         => AiMove.Create(Enum.GetValues<PartyRole>().Select(role => at(role) is { } p ? new Vector2(p.X, p.Z) : (Vector2?)null).ToArray()).NaturalOrder();
 }
-

@@ -11,7 +11,7 @@ namespace XIVMechSim.Scenarios.Fru.P3Apocalypse;
 
 public sealed class FruP3ApocalypseJpAi : IScenarioAi<FruP3ApocalypseState>
 {
-    public string Name => "JP Â· Mana";
+    public string Name => "JP · Mana";
     public string Group => "JP";
 
     private static readonly PartyRole[] ZOrder =
@@ -41,7 +41,9 @@ public sealed class FruP3ApocalypseJpAi : IScenarioAi<FruP3ApocalypseState>
     {
         state = stateParam;
         world = worldParam;
+        // JP strat has its own swap logic (SwapHigherPriorityDuplicates); Permaswap is for LPDU (EU) only.
         SwapHigherPriorityDuplicates();
+        ForceSwapIfNeeded();
         var ai = new AiManager(world);
         ai.Move(2.2f, () => ByRole(role => BoxSpot(role, afterSwaps: false)), arrivalTime: 12.3f);
         ai.Move(16.9f, () => ByRole(role => BoxSpot(role, afterSwaps: true)), arrivalTime: 20.2f);
@@ -159,7 +161,31 @@ public sealed class FruP3ApocalypseJpAi : IScenarioAi<FruP3ApocalypseState>
         return boss + inward * 2 + right * (InTankHealerGroup(role) ? -4 : 4);
     }
 
+    // Force Swap: after SwapHigherPriorityDuplicates, if the target hasn't been swapped to the other side,
+    // swap their slot with their water partner's slot. Same-duration pairs stay on opposite sides
+    // of the arena, but the forced role now resolves from the swapped side.
+    private void ForceSwapIfNeeded()
+    {
+        if (state.ForceSwapTarget is not { } target) return;
+        var targetIdx = (int)target;
+        var targetSlotSide = slots[targetIdx] < 4 ? 0 : 4;
+        var targetHomeSide = targetIdx < 4 ? 0 : 4;
+        if (targetSlotSide != targetHomeSide) return; // already swapped
+
+        // Find target's water partner (same duration, different role)
+        var targetDuration = state.WaterDuration(target);
+        var partnerIdx = -1;
+        for (var i = 0; i < 8; i++)
+            if (i != targetIdx && state.WaterDuration((PartyRole)i) == targetDuration)
+            { partnerIdx = i; break; }
+
+        if (partnerIdx < 0) return;
+
+        // Swap target's slot with partner's slot: both move to opposite sides,
+        // keeping same-duration pairs on opposite sides while forcing target to swap.
+        (slots[targetIdx], slots[partnerIdx]) = (slots[partnerIdx], slots[targetIdx]);
+    }
+
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at)
         => AiMove.Create(Enum.GetValues<PartyRole>().Select(role => at(role) is { } p ? new Vector2(p.X, p.Z) : (Vector2?)null).ToArray()).NaturalOrder();
 }
-

@@ -418,7 +418,7 @@ public sealed record FruP2DiamondDustAiReplayStateMessage(
 public sealed record FruP2LightRampantAiReplayStateMessage(PartyRole[] Slots, bool NorthOrbsFirst, bool Pairs) : MpMessage, IScenarioReplayStateMessage;
 
 // The subset FruP3ApocalypseAi reads; WaterDurations is indexed by PartyRole.
-public sealed record FruP3ApocalypseAiReplayStateMessage(int[] WaterDurations, int Rotation, bool Clockwise) : MpMessage, IScenarioReplayStateMessage;
+public sealed record FruP3ApocalypseAiReplayStateMessage(int[] WaterDurations, int Rotation, bool Clockwise, bool Swap) : MpMessage, IScenarioReplayStateMessage;
 
 // The subset FruP3UltimateRelativityAi reads; Debuffs is indexed by PartyRole.
 public sealed record FruP3UltimateRelativityAiReplayStateMessage(

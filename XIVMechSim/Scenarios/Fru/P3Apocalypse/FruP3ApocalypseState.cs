@@ -24,31 +24,39 @@ public sealed class FruP3ApocalypseState
     // Eighths of a turn from north where the first lights go up.
     public int Rotation { get; }
     public bool Clockwise { get; }
+    // Resolved per-run: true = Permaswap (keep water-group swaps), false = Freepoc (static positions).
+    public bool Swap { get; }
     // Indexed by PartyRole: 0 = no Dark Water, else its duration slot 1-3.
     public IReadOnlyList<int> WaterDurations { get; }
     public PartyRole SpiritTakerTarget { get; }
+    // Role forced to swap water groups (Force Swap option).
+    public PartyRole? ForceSwapTarget { get; }
 
     public FruP3ApocalypseState(Rng rng, FruP3ApocalypseStateOverrides overrides)
     {
         Rotation = overrides.Rotation ?? rng.Next(4);
         Clockwise = overrides.Clockwise ?? rng.NextBool();
+        // Default to Freepoc (static positions) for backward compatibility; UI can override to Permaswap.
+        Swap = overrides.Swap ?? false;
         WaterDurations = overrides.WaterDurations ?? rng.Shuffle(0, 0, 1, 1, 2, 2, 3, 3).ToList();
         SpiritTakerTarget = overrides.SpiritTakerTarget ?? rng.NextRole();
+        ForceSwapTarget = overrides.ForceSwapTarget;
     }
 
     // A peer's shadow of the host's roll (see IMultiplayerReplayable): only what the Ai reads.
-    private FruP3ApocalypseState(IReadOnlyList<int> waterDurations, int rotation, bool clockwise)
+    private FruP3ApocalypseState(IReadOnlyList<int> waterDurations, int rotation, bool clockwise, bool swap)
     {
         WaterDurations = waterDurations;
         Rotation = rotation;
         Clockwise = clockwise;
+        Swap = swap;
     }
 
     private static readonly int[] WaterDeal = [0, 0, 1, 1, 2, 2, 3, 3];
 
-    public static FruP3ApocalypseState? FromNetworkReplay(IReadOnlyList<int>? waterDurations, int rotation, bool clockwise)
+    public static FruP3ApocalypseState? FromNetworkReplay(IReadOnlyList<int>? waterDurations, int rotation, bool clockwise, bool swap)
         => waterDurations != null && waterDurations.Order().SequenceEqual(WaterDeal) && rotation is >= 0 and < 4
-            ? new(waterDurations.ToList(), rotation, clockwise)
+            ? new(waterDurations.ToList(), rotation, clockwise, swap)
             : null;
 
     public int WaterDuration(PartyRole role) => WaterDurations[(int)role];
@@ -85,4 +93,3 @@ public sealed class FruP3ApocalypseState
     public static IEnumerable<int> LitSteps(int beat)
         => new[] { beat - 2, beat - 1, beat - 1, beat }.Where(step => step >= 0);
 }
-
