@@ -62,8 +62,6 @@ Add this custom repository in Dalamud (`/xlsettings` → Experimental → Custom
 https://raw.githubusercontent.com/xCeru/XIVMechSim/xivmechsim-release/pluginmaster.json
 ```
 
-*(Replace `YOUR_USERNAME` with your GitHub username after forking/pushing)*
-
 ## Coming from AnoMech
 
 XIVMechSim started as a fork of [AnoMech](https://github.com/anomek/AnoMech) by Anomek and continues taking its new scenarios.
