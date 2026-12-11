@@ -84,7 +84,6 @@ public class ConfigWindow : Window, IDisposable
 
     private void DrawContent()
     {
-        if (ImGui.Button("Support AsuMech (Ko-fi, Pix)")) Plugin.Support.Toggle();
         ImGui.Spacing();
 
         var onInn = configuration.OpenSimMenuOnInn;
