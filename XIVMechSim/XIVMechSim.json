@@ -3,8 +3,8 @@
     "Name": "XIVMechSim",
     "Punchline": "Another FFXIV mechanics simulator: a fork of AnoMech with Savage, more Ultimates and a Learn mode.",
     "Description": "Asunnya's fork of AnoMech: spawns fake party members and bosses client-side so you can practice raid mechanics without a full party. Everything from AnoMech, plus Savage (M9S to M11S), DSR, UCOB and UWU, and a Learn mode that guides you through each strat. Questions, strats and bug reports: https://discord.gg/y6kTkdaXjz",
-    "RepoUrl": "https://github.com/YOUR_USERNAME/XIVMechSim",
-    "IconUrl": "https://raw.githubusercontent.com/YOUR_USERNAME/XIVMechSim/xivmechsim-release/images/icon6464.png",
+    "RepoUrl": "https://github.com/xCeru/XIVMechSim",
+    "IconUrl": "https://raw.githubusercontent.com/xCeru/XIVMechSim/xivmechsim-release/images/icon6464.png",
     "Tags": [
         "ultimate",
         "savage",
