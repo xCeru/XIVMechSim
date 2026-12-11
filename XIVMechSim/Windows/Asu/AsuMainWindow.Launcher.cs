@@ -68,7 +68,7 @@ public sealed partial class AsuMainWindow
         => (!inSession && RunState.Live(game)) || game.World.Map.IsInInstance;
 
     private string SelectorLabel()
-        => Selected is { } s ? $"{s.Phase.Zone.ShortName} â€º {s.DisplayName()}" : "Select a scenario";
+        => Selected is { } s ? $"{s.Phase.Zone.ShortName} › {s.DisplayName()}" : "Select a scenario";
 
     private void DrawActions(Game game, bool inSession)
     {
@@ -108,12 +108,12 @@ public sealed partial class AsuMainWindow
         var restart = game.ActiveScenario is { } active && active == Selected;
         if (ZoneControl.OpcodeRefusal is { } opcodeRefusal && refusal == $"Cannot start: {opcodeRefusal}." && OpcodeUpdater.Instance is { } opcodes)
         {
-            if (ImGui.Button(OpcodeUpdater.Downloading ? "Fetching...###start" : "â†» Opcodes###start", size)) opcodes.Refresh();
+            if (ImGui.Button(OpcodeUpdater.Downloading ? "Fetching...###start" : "↻ Opcodes###start", size)) opcodes.Refresh();
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip($"{refusal}\nClick to fetch the firewall opcodes again." + (OpcodeUpdater.LastFailure is { } failed ? $"\nLast try: {failed}." : ""));
             return;
         }
-        var label = plugin.Runs.StartWaitingOn != null ? "Waiting..." : restart ? "â†» Restart" : mode == Mode.Learn ? "â–¶ Try it" : "â–¶ Start";
+        var label = plugin.Runs.StartWaitingOn != null ? "Waiting..." : restart ? "↻ Restart" : mode == Mode.Learn ? "▶ Try it" : "▶ Start";
         ImGui.BeginDisabled(refusal != null);
         bool clicked;
         using (AsuTheme.PushAccentButton())

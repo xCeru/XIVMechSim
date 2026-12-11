@@ -20,7 +20,7 @@ internal static class FeedbackLinks
 
     // GitHub answers 414 to long query strings.
     public const int MaxIssueBodyChars = 4000;
-    private const string Truncated = "\nâ€¦(truncated)";
+    private const string Truncated = "\n...(truncated)";
 
     public static FeedbackIssue Build(FeedbackKind kind, FeedbackContext context)
     {

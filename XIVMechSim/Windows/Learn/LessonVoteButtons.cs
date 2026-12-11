@@ -72,7 +72,7 @@ internal static class LessonVoteButtons
         var (url, token, secret) = StudyRelayPost.Destination();
         var feedback = new LessonFeedback(lessonId, Clip(step), target, vote, Clip(why, LessonFeedback.MaxCommentChars), PluginBuildInfo.Version);
         sending.Add(key);
-        status[key] = "sendingâ€¦";
+        status[key] = "sending...";
         Task.Run(async () => finished.Enqueue((key, vote, await LessonFeedbackSender.SendAsync(feedback, url, token, secret))));
     }
 

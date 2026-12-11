@@ -87,7 +87,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
     }
 
     // The title bar still shows while the window is collapsed for the run.
-    private static string Title(bool failed) => $"{TitleText}{(failed ? " â€” Failed" : "")}###MainWindow";
+    private static string Title(bool failed) => $"{TitleText}{(failed ? " — Failed" : "")}###MainWindow";
 
     public MainWindow(Plugin plugin)
         : base(Title(failed: false))
@@ -532,7 +532,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
 
         DrawScenarioPanelToggle();
         ImGui.SameLine();
-        ImGui.TextDisabled($"{scenario.Phase.Zone.Name} â€”");
+        ImGui.TextDisabled($"{scenario.Phase.Zone.Name} —");
         ImGui.SameLine(0f, 4f * uiScale);
         ImGui.TextUnformatted(scenario.DisplayName());
         DrawRunStatus(game);
@@ -844,7 +844,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
         if (ZoneControl.IsInLaunchRoom()) return;
         ImGui.TextDisabled($"Scenarios only run in {ZoneControl.LaunchRoomDescription}");
         ImGui.SameLine();
-        ImGuiComponents.HelpMarker($"Scenarios can only be started from {ZoneControl.LaunchRoomDescription} â€” return to one to run a scenario.");
+        ImGuiComponents.HelpMarker($"Scenarios can only be started from {ZoneControl.LaunchRoomDescription} — return to one to run a scenario.");
     }
 
     // The game itself only catches up on these once the sim is left.

@@ -154,11 +154,11 @@ internal sealed class GuidanceOverlay : Window
             {
                 if (step.Cue is { } cue) lines.Add(($"Watch for: {cue}", AsuTheme.Muted));
                 if (step.HintVisible(session.World.Events.Elapsed)) { if (step.Rule is { } rule) lines.Add((rule, AsuTheme.Text)); }
-                else lines.Add((step.ShowAt == float.MaxValue ? "Mastered: no hint." : "Hint comingâ€¦", AsuTheme.Muted));
+                else lines.Add((step.ShowAt == float.MaxValue ? "Mastered: no hint." : "Hint coming...", AsuTheme.Muted));
             }
         }
         else
-            lines.Add((session.Lesson is null ? "No lesson for this strat: watching the strat play." : "Waiting for the next stepâ€¦", AsuTheme.Muted));
+            lines.Add((session.Lesson is null ? "No lesson for this strat: watching the strat play." : "Waiting for the next step...", AsuTheme.Muted));
         if (result is { } r && DateTime.UtcNow < r.Until) lines.Add((r.Text, r.Color));
 
         // Grows to the longest line up to the width cap, then wraps; the right padding leaves room for the fold button.

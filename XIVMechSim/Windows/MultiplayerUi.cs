@@ -50,7 +50,7 @@ internal sealed class MultiplayerUi
     internal void DrawSetupScreen(Action back)
     {
         var scale = ImGuiHelpers.GlobalScale;
-        if (ImGui.Button("â€¹ Back")) back();
+        if (ImGui.Button("‹ Back")) back();
         ImGui.SameLine();
         ImGui.TextUnformatted("Multiplayer");
         ImGui.Separator();

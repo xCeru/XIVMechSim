@@ -59,7 +59,7 @@ internal sealed class GhostOverlay : Window
             loadedFor = key;
             track = null;
             alignedFor = null;
-            Status = "Loadingâ€¦";
+            Status = "Loading...";
             var origin = zone.Origin;
             loading = Task.Run(() => GhostTrack.Load(path, zone.TerritoryId, pull, origin));
         }

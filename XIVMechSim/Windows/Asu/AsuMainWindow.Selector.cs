@@ -64,7 +64,7 @@ public sealed partial class AsuMainWindow
                         var pickable = Pickable(scenario, out var why);
                         ImGui.BeginDisabled(!pickable);
                         var isHighlighted = index == highlighted;
-                        if (ImGui.Selectable($"{scenario.Phase.Zone.ShortName} â€º {scenario.DisplayName()}##sel{index}", isHighlighted || scenario == Selected))
+                        if (ImGui.Selectable($"{scenario.Phase.Zone.ShortName} › {scenario.DisplayName()}##sel{index}", isHighlighted || scenario == Selected))
                             PickFromSelector(scenario);
                         if (isHighlighted) ImGui.SetScrollHereY();
                         ImGui.EndDisabled();
@@ -75,7 +75,7 @@ public sealed partial class AsuMainWindow
             }
             ImGui.EndChild();
         }
-        Muted("â†‘â†“ move · Enter selects · Start runs");
+        Muted("↑↓ move · Enter selects · Start runs");
         if (ImGui.IsKeyPressed(ImGuiKey.Escape)) ImGui.CloseCurrentPopup();
         ImGui.EndPopup();
     }

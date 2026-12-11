@@ -591,7 +591,7 @@ internal sealed unsafe class DebugMenu
         ImGui.TextColored(color, $"{label}: {value}");
     }
 
-    // Accepts decimal ("1340") or hex ("0x53C" / "53Ch" â€” case-insensitive).
+    // Accepts decimal ("1340") or hex ("0x53C" / "53Ch" — case-insensitive).
     private static bool TryParseId(string input, out uint value)
     {
         var s = input.Trim();
@@ -862,7 +862,7 @@ internal sealed unsafe class DebugMenu
     }
 
     // Read-only tap on the server's full recast-times packet, which no replay contains: logs when the
-    // live server sends it (zone-in, wipe, â€¦) and which groups it carries.
+    // live server sends it (zone-in, wipe, ...) and which groups it carries.
     private Hook<Core.Native.Implementations.Pointers.PacketDispatcherPointers.HandleUpdateRecastTimesPacketDelegate>? recastTimesHook;
 
     private unsafe void InstallRecastTimesTap()

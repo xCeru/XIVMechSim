@@ -66,7 +66,7 @@ internal sealed class LessonReportWindow : Window, IDisposable
             using (AsuTheme.PushTextColor(result == StepResult.OnTime ? AsuTheme.Ok : result == StepResult.Late ? AsuTheme.Accent : AsuTheme.Bad))
                 ImGui.TextUnformatted(Label(result));
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(eval.ArrivedAt is { } at ? $"{at - eval.Deadline:+0.0;-0.0}s" : "â€”");
+            ImGui.TextUnformatted(eval.ArrivedAt is { } at ? $"{at - eval.Deadline:+0.0;-0.0}s" : "—");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(result == StepResult.OnTime || eval.ResolvedDistance is not { } d ? "" : $"{d:0.0} yalms");
             ImGui.TableNextColumn();
@@ -106,9 +106,9 @@ internal sealed class LessonReportWindow : Window, IDisposable
                 ImGui.TableNextColumn();
                 using (AsuTheme.PushTextColor(t.FailRate >= 0.5f ? AsuTheme.Bad : t.FailRate > 0f ? AsuTheme.Accent : AsuTheme.Ok))
                     ImGui.TextUnformatted($"{t.FailRate:P0} of {t.Attempts}");
-                ImGui.TableNextColumn(); ImGui.TextUnformatted(t.MeanReaction is { } r ? $"{r:0.0}s" : "â€”");
+                ImGui.TableNextColumn(); ImGui.TextUnformatted(t.MeanReaction is { } r ? $"{r:0.0}s" : "—");
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted(t.Trend switch { null => "â€”", < -0.05f => "better", > 0.05f => "worse", _ => "steady" });
+                ImGui.TextUnformatted(t.Trend switch { null => "—", < -0.05f => "better", > 0.05f => "worse", _ => "steady" });
                 ImGui.TableNextColumn(); ImGui.TextWrapped(t.CommonFailure ?? "");
             }
             ImGui.EndTable();
@@ -138,12 +138,12 @@ internal sealed class LessonReportWindow : Window, IDisposable
         {
             ImGui.TableNextRow();
             ImGui.TableNextColumn(); ImGui.TextUnformatted($"{hit.Time:0.#}s");
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(hit.StepTitle ?? "â€”");
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(hit.StepTitle ?? "—");
             ImGui.TableNextColumn();
             using (AsuTheme.PushTextColor(hit.Fatal ? AsuTheme.Bad : AsuTheme.Text))
                 ImGui.TextUnformatted(hit.Phrase);
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(hit.StepTarget is { } target ? $"{System.Numerics.Vector3.Distance(target, hit.Position):0.0} yalms" : "â€”");
+            ImGui.TextUnformatted(hit.StepTarget is { } target ? $"{System.Numerics.Vector3.Distance(target, hit.Position):0.0} yalms" : "—");
         }
         ImGui.EndTable();
     }

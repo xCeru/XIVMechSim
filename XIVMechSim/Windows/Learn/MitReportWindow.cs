@@ -52,7 +52,7 @@ internal sealed class MitReportWindow : Window
             ImGui.TableNextColumn(); ImGui.TextUnformatted(v.Expectation.Label);
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(v.Expectation.Item.Reminder ?? v.Expectation.Item.ExpectStatus ?? (v.Expectation.Item.Forbid is { Count: > 0 } f ? $"not {string.Join("/", f)}" : string.Join("/", v.Expectation.AcceptIds.Select(id => MitCatalog.Find(id)?.Name ?? id.ToString()))));
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(v.Use is { } u ? $"{MitCatalog.Find(u.ActionId)?.Name ?? u.ActionId.ToString()} @ {u.Time:0.0}s" : "â€”");
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(v.Use is { } u ? $"{MitCatalog.Find(u.ActionId)?.Name ?? u.ActionId.ToString()} @ {u.Time:0.0}s" : "—");
             ImGui.TableNextColumn();
             using (AsuTheme.PushTextColor(v.Result == MitResult.OnTime ? AsuTheme.Ok : v.IsError ? AsuTheme.Bad : AsuTheme.Muted))
                 ImGui.TextUnformatted(v.Result.ToString());

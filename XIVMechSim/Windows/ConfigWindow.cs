@@ -260,7 +260,7 @@ public class ConfigWindow : Window, IDisposable
                 "or duty pops.");
         else
             ImGui.TextWrapped(
-                "Safe mode off â€” server packets reach the engine, so you'll see " +
+                "Safe mode off — server packets reach the engine, so you'll see " +
                 "party updates, ready checks, and duty pops. It's easier to break " +
                 "the sim zone this way. You still can't send anything to the server " +
                 "while in the instance.");

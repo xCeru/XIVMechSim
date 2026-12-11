@@ -145,8 +145,8 @@ internal sealed class LessonAuthoringWindow : Window
         Muted($"target ({current.Order.Target.X:0.0}, {current.Order.Target.Z:0.0}) · {distance:0.0} yalms away · tolerance {current.Evaluation.Tolerance:0.0} · deadline {current.Evaluation.Deadline:0.0}s (now {game.World.Events.Elapsed:0.0}s){(current.Evaluation.Result is { } r ? $" · {r}" : "")}");
         if (current.Step is { } step)
         {
-            ImGui.TextWrapped($"rule: {current.Rule ?? "â€”"}");
-            ImGui.TextWrapped($"cue: {current.Cue ?? "â€”"}");
+            ImGui.TextWrapped($"rule: {current.Rule ?? "—"}");
+            ImGui.TextWrapped($"cue: {current.Cue ?? "—"}");
             if (step.Skip) Muted("(step is skipped by the lesson)");
         }
         else

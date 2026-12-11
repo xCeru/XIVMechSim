@@ -72,7 +72,7 @@ internal sealed class MitOverlay : Window
             if (item.Item.Forbid is { Count: > 0 } f) names = $"don't: {string.Join("/", f)}";
             var left = item.Closes - now;
             var color = i == 0 ? (left <= 0f ? AsuTheme.Bad : now >= item.Opens ? AsuTheme.Ok : AsuTheme.Text) : AsuTheme.Muted;
-            var target = item.Target is { } t and not ("self" or "party") ? $" â†’ {t}" : "";
+            var target = item.Target is { } t and not ("self" or "party") ? $" → {t}" : "";
             var text = $"{item.Label}: {names}{target}  {(left >= 0 ? $"{left:0.0}s" : "now")}";
             draw.AddText(cursor, AsuTheme.U32(color), text);
             if (i == 0 && item.Closes > item.Opens)

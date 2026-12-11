@@ -128,7 +128,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
         }
 
         // The lethal AOE is appended to `events` in the same frame Freeze() fires, but the
-        // fade/rebuild block above is gated on !frozen â€” so the snapshot would otherwise
+        // fade/rebuild block above is gated on !frozen — so the snapshot would otherwise
         // omit the very hit that caused death. Rebuild once on the freeze transition.
         if (freezeRebuildPending && gridFind != null)
         {
@@ -172,7 +172,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
     }
 
     // Auto-freeze hook for the wipe sequence (Game.Kill). Snapshots the heatmap as-is
-    // so the killing AOE â€” recorded moments earlier in the same Resolve â€” stays visible,
+    // so the killing AOE — recorded moments earlier in the same Resolve — stays visible,
     // and dumps that query whether or not the window was ever opened.
     internal void Freeze()
     {
@@ -298,7 +298,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
         (c as ISimPartyMember)?.Role.ToString() ?? (c as SimEnemy)?.DisplayName ?? c.GetType().Name;
 
     // Snapshot of every party dot's position (alive or dead), taken on the first
-    // frozen frame â€” AllMembers, not Find, so the just-killed member is included.
+    // frozen frame — AllMembers, not Find, so the just-killed member is included.
     private List<Vector3> CapturePartyPositions()
     {
         var list = new List<Vector3>();
@@ -317,7 +317,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
 
     private void RebuildTexture()
     {
-        // Sum each live hit's faded contribution (Remaining/FadeSeconds, 1â†’0 over its
+        // Sum each live hit's faded contribution (Remaining/FadeSeconds, 1→0 over its
         // own lifetime) onto the cells it covers. Overlapping live hits add up.
         Array.Clear(intensity!);
         foreach (var e in events)
@@ -335,7 +335,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
                 pixels![o] = pixels[o + 1] = pixels[o + 2] = pixels[o + 3] = 0;
                 continue;
             }
-            // Heatmap: red (1 live hit) â†’ yellow â†’ white (HeatCap live hits). Alpha
+            // Heatmap: red (1 live hit) → yellow → white (HeatCap live hits). Alpha
             // holds until the cell's last hit fades out.
             var t = MathF.Min(1f, v / HeatCap);
             pixels![o] = 255;

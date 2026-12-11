@@ -19,7 +19,7 @@ using Condition = Lumina.Excel.Sheets.Condition;
 namespace XIVMechSim.Windows;
 
 // Replays, packet for packet, what the TEA clear replay sent the recorder for the two freezes
-// (Temporal Stasis â†’ Temporal Displacement 1119, Divine Judgment â†’ Down for the Count 783), on the
+// (Temporal Stasis → Temporal Displacement 1119, Divine Judgment → Down for the Count 783), on the
 // local player and straight into the client's handlers. The Duty Recorder doesn't record
 // PlayerStateFlags, so the server-owned Conditions that may go with them are a separate step.
 internal sealed unsafe class LockReplayDebug

@@ -165,13 +165,13 @@ internal sealed class MitTraining : IDisposable
         var expected = string.Join("/", v.Expectation.AcceptIds.Select(id => MitCatalog.Find(id)?.Name ?? id.ToString()));
         var text = v.Result switch
         {
-            MitResult.Missed => $"{expected} missed â€” {v.Expectation.Label}",
-            MitResult.Late => $"{expected} late â€” {v.Expectation.Label} ({v.Cause})",
-            MitResult.TooEarly => $"{expected} too early â€” {v.Expectation.Label}",
-            MitResult.WrongTarget => $"{expected} on the wrong target â€” {v.Expectation.Label}",
+            MitResult.Missed => $"{expected} missed — {v.Expectation.Label}",
+            MitResult.Late => $"{expected} late — {v.Expectation.Label} ({v.Cause})",
+            MitResult.TooEarly => $"{expected} too early — {v.Expectation.Label}",
+            MitResult.WrongTarget => $"{expected} on the wrong target — {v.Expectation.Label}",
             MitResult.Forbidden => $"{v.Cause} is forbidden at {v.Expectation.Label}",
             MitResult.CooldownConflict => $"{expected} on cooldown for {v.Expectation.Label}: {v.Cause}",
-            _ => $"{v.Result} â€” {v.Expectation.Label}",
+            _ => $"{v.Result} — {v.Expectation.Label}",
         };
         Push(text, AsuTheme.Bad);
         if (assist == MitAssist.Strict) game.World.Fail($"mitigation: {text}");

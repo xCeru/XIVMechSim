@@ -79,7 +79,7 @@ public sealed partial class AsuMainWindow
         ImGui.BeginDisabled(why != null);
         bool start;
         using (AsuTheme.PushAccentButton())
-            start = ImGui.Button(LearnSession.Current is { Ended: false } ? "â—‰ Learningâ€¦##learn" : "â—‰ Start lesson##learn");
+            start = ImGui.Button(LearnSession.Current is { Ended: false } ? "📖 Learning...##learn" : "📖 Start lesson##learn");
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(why ?? (learnLevel == LearnLevel.Exam ? "Counts toward your streak." : "Doesn't count toward your streak."));
@@ -93,7 +93,7 @@ public sealed partial class AsuMainWindow
             var role = LearnRole();
             Muted($"{l.Steps.Count} steps · {Plugin.Mastery.MasteredCount(l, role)} mastered as {ScenarioSetupUi.RoleLabels[(int)role + 1]}{(l.Toolbox != null ? " · toolbox synced" : "")}{(ReplaySeed(l, role) is { } replay ? $" · replays the toolbox's roll (seed {replay})" : "")} · sources:");
             foreach (var source in l.Sources)
-                if (ImGui.SmallButton($"{source.Label} â†—##{source.Url}")) Util.OpenLink(source.Url);
+                if (ImGui.SmallButton($"{source.Label} →##{source.Url}")) Util.OpenLink(source.Url);
             if (LearnSession.LastReport is { } report)
             {
                 Muted($"Last run: {report.Summary}");
@@ -107,7 +107,7 @@ public sealed partial class AsuMainWindow
             Muted(Picker.SelectedAi is null ? "Pick a strat to learn." : "No lesson for this strat yet. Observe still works.");
             DrawRequestLink(FeedbackKind.Strat);
         }
-        if (ImGui.SmallButton("Authoringâ€¦##lesson-authoring")) plugin.LessonAuthoring.Toggle();
+        if (ImGui.SmallButton("Authoring...##lesson-authoring")) plugin.LessonAuthoring.Toggle();
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("Step keys, cue candidates and the run's rolls while a lesson runs; lessons from a dev folder reload on save.");
         ImGui.EndGroup();
     }
@@ -131,7 +131,7 @@ public sealed partial class AsuMainWindow
         if (ImGui.SmallButton($"Drill weakest: {weakest.Title ?? MasteryStore.StepId(weakest.Key)}##drill"))
             runner.Start(new StepDrillRunner.Spec(scenario, Picker.SelectedAi!, lesson, weakest, role, level, window));
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip($"Runs only {window.From:0}sâ€“{window.To:0}s of the fight, {level}, on repeat. The bots skip the orders before the slice, so adds or spreads set up earlier may be missing.");
+            ImGui.SetTooltip($"Runs only {window.From:0}s–{window.To:0}s of the fight, {level}, on repeat. The bots skip the orders before the slice, so adds or spreads set up earlier may be missing.");
     }
 
     private string? LearnRefusal(IScenario scenario, Lesson? lesson, bool inSession)
