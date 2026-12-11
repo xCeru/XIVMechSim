@@ -1,14 +1,14 @@
-
-# ![AsuMech](images/icon6464.png) AsuMech
+﻿
+# ![XIVMechSim](images/icon6464.png) XIVMechSim
 
 *FFXIV raid mechanics simulator, from Savage to Ultimate, with a Learn mode*
 
 ---
 
-AsuMech simulates FFXIV raid mechanics client-side, so you can practice them solo or with friends. Go to any Inn, open
-the plugin with `/asumech` (or `/asu`) and start practicing!
+XIVMechSim simulates FFXIV raid mechanics client-side, so you can practice them solo or with friends. Go to any Inn, open
+the plugin with `/XIVMechSim` (or `/asu`) and start practicing!
 
-Questions, strats and bug reports: join the [AsuMech Discord](https://discord.gg/y6kTkdaXjz).
+Questions, strats and bug reports: join the [XIVMechSim Discord](https://discord.gg/y6kTkdaXjz).
 
 **WARNING!!!**
 
@@ -24,20 +24,20 @@ While simulating:
 **Fights**
 - Ultimates: Dancing Mad, Futures Rewritten, The Omega Protocol, The Epic of Alexander, Dragonsong's Reprise,
   The Weapon's Refrain and The Unending Coil of Bahamut.
-- Savage: AAC Heavyweight M1–M4 (M9S, M10S, M11S, M12S).
+- Savage: AAC Heavyweight M1â€“M4 (M9S, M10S, M11S, M12S).
 - See [Currently implemented](#currently-implemented) for every phase and strat.
 
 **Practice**
 - A full fake party: bots play the strat you pick, or practice solo where a scenario offers it.
 - Streak and best streak, speed control, and Watch mode, where the strat's AI plays your seat slowed down, outside the
   streak.
-- Multiplayer through the AsuMech relay.
+- Multiplayer through the XIVMechSim relay.
 
 **Learn mode** (still being built; the lessons are drafts)
 - Strats as lessons (not yet for TEA or the new TOP phases), step by step, at four levels: **Observe** (watch the strat
   play out), **Guided** (the sim slows down and shows your spot and the rule for your seat), **Assisted** (the hints fade
   as you get each step right) and **Exam** (no help; counts toward your streak).
-- The strat's own picture (toolbox, raidplan.io, Strategy Board or XIVPlan) beside each step, with a 👍/👎 on every
+- The strat's own picture (toolbox, raidplan.io, Strategy Board or XIVPlan) beside each step, with a ðŸ‘/ðŸ‘Ž on every
   step so bad text or pictures get fixed.
 - Step drills that repeat just the part you keep failing, a report after each run, and a roll selector that pins the
   variation you fail most.
@@ -49,9 +49,9 @@ While simulating:
 - One window: search and browse fights by expansion and category, with your recent fights at hand.
 
 **Other plugins**
-- Splatoon layouts and scripts for the fight work inside a run: during a stay AsuMech reports the fight's zone,
+- Splatoon layouts and scripts for the fight work inside a run: during a stay XIVMechSim reports the fight's zone,
   combat (dropped for a moment on a restart, so scripts reset), duty, and the phase scene the scripts check (TOP P1/P5/P6,
-  DSR P2/P3/P5, FRU P1, Dancing Mad P1–P3). The doppels are in the party list, so priority lists with *Fill automatically*
+  DSR P2/P3/P5, FRU P1, Dancing Mad P1â€“P3). The doppels are in the party list, so priority lists with *Fill automatically*
   resolve them. Toggle it in the settings.
 
 **Feedback from inside the game**
@@ -64,20 +64,20 @@ While simulating:
 
 ## Installation
 
-Add this custom repository in Dalamud (`/xlsettings` → Experimental → Custom Plugin Repositories), then install AsuMech
+Add this custom repository in Dalamud (`/xlsettings` â†’ Experimental â†’ Custom Plugin Repositories), then install XIVMechSim
 from the plugin installer:
 
 ```
-https://raw.githubusercontent.com/Asunnya/AsuMech/asunnya-release/pluginmaster.json
+https://raw.githubusercontent.com/Asunnya/XIVMechSim/asunnya-release/pluginmaster.json
 ```
 
 ## Coming from AnoMech <!-- rename:keep -->
 
-AsuMech started as a fork of [AnoMech](https://github.com/anomek/AnoMech) by Anomek and keeps taking in its new <!-- rename:keep -->
+XIVMechSim started as a fork of [AnoMech](https://github.com/anomek/AnoMech) by Anomek and keeps taking in its new <!-- rename:keep -->
 scenarios.
 - Only one of the two plugins can be installed at a time: uninstall AnoMech first. Its settings (relay, streaks, <!-- rename:keep -->
-  recent fights) are imported the first time AsuMech starts.
-- The old `/anomech` and `/ano` commands still open AsuMech. <!-- rename:keep -->
+  recent fights) are imported the first time XIVMechSim starts.
+- The old `/anomech` and `/ano` commands still open XIVMechSim. <!-- rename:keep -->
 - AnoMech's own plugin repository: https://github.com/anomek/MyDalamudPlugins <!-- rename:keep -->
 
 ## Beta: Advanced Simulation Resolution
@@ -193,32 +193,32 @@ All using default NA pf strats unless noted otherwise:
     - P6 Wyrmsbreath to Wroth Flames (fire/ice tether pairs, tank breaths, Mortal Vow passes, Akh Afah, Hallowed Wings with Nidhogg's dive, orb crosses with Akh Morn and Hraesvelgr's dive, Hot Wing/Tail spreads and stacks)
     - P6 Hallowed Wings 2 to Cauterize (second Akh Afah, Hallowed Wings with Hot Wing/Tail, static Wyrmsbreath 2, Pyretic/Deep Freeze cleansed by the dragons' dives, Touchdown, last Mortal Vow passes)
     - P7 Dragon-king Thordan (Exaflare's, Akh Morn's and Gigaflare's Edge with Flames/Ice of Ascalon, Trinity tank swaps and nearest baits, up to Morn Afah's Edge)
-- AAC Heavyweight M1 (Savage) — M9S _by [Asunnya](https://github.com/Asunnya)_
+- AAC Heavyweight M1 (Savage) â€” M9S _by [Asunnya](https://github.com/Asunnya)_
     - Vamp Stomp, Hell in a Cell, Aetherletting, Coffinmaker, Undead Deathmatch, Flails, Vamp Stomp 2, Final
-- AAC Heavyweight M2 (Savage) — M10S _by [Asunnya](https://github.com/Asunnya)_
+- AAC Heavyweight M2 (Savage) â€” M10S _by [Asunnya](https://github.com/Asunnya)_
     - Flame Floater to Pyrotation (Hot Impact, Flame Floater tether charges, Alley-oop Inferno spreads, Cutback Blaze, Pyrotation)
     - Sickest Take-off to Deep Impact (Sick Swell wave and Deep Blue's lane, orb stacks or spreads, Reverse/Double-dip proteans, Deep Impact)
     - Xtreme Spectacular to Insane Air (multi-hit raidwide, both surfboards' four stops with proteans, light party stacks and tank busters)
     - Fire/Watersnaking to Hot Impact (fire/water split by distance, Deep Blue's corner proteans, Alley-oop Inferno spreads, Sick Swell's wave, shared tank buster)
     - Deep Varial to Deep Impact (wide fan with small-wave stack or spreads, Alley-oop Inferno, Steam Burst, Hot Aerial's four jumps, Sickest Take-off with the wave's push, Cutback Blaze, Deep Impact)
     - Deep Aerial (tower into the Watery Grave, six rounds of fire and water wave tethers that must stretch, fire through the prison and water around it, Scathing Steam)
-- AAC Heavyweight M3 (Savage) — M11S _by [Asunnya](https://github.com/Asunnya)_
+- AAC Heavyweight M3 (Savage) â€” M11S _by [Asunnya](https://github.com/Asunnya)_
     - Raw Steel Trophy to Void Stardust (axe or scythe Raw Steel, Trophy Weapons into Assault Evolved twice, Void Stardust comets ending in a stack or spreads)
     - Dance of Domination to One and Only (raidwides into pair stacks between six lines, second Raw Steel Trophy, Charybdistopia, Ultimate Trophy Weapons' six strikes leaving Maelstroms, tornado gust baits)
     - Great Wall of Fire to Orbital Omen (two line tank busters leaving walls that explode, four pairs of portal lines with Fire and Fury's front and back cones)
     - Meteorain to Triple Tyrannhilation (proximity-baited meteors, shade tethers for the tanks, Fearsome Fireball lines blown into meteors, hiding from three shockwaves behind the last meteors)
     - Arena Split (Flatliner's knockback onto two platforms, towers that knock back, Meteowrath tethers to stretch, Fire Breath, chasing puddles and portal meteor lines twice, Massive Meteor stacks, last towers and Arcadion Avalanche)
     - Ecliptic Stampede to Heartbreak Kick (Mammoth Meteors, Atomic Impact puddles at the walls while the group baits meteors round the boss, one- and two-player towers, tethers to the corners, Two-way Fireball line stacks, Heartbreak Kick towers)
-- AAC Heavyweight M4 (Savage) — M12S _by [Asunnya](https://github.com/Asunnya)_
+- AAC Heavyweight M4 (Savage) â€” M12S _by [Asunnya](https://github.com/Asunnya)_
     - The Fixer to Mortal Slayer (eight orbs in pairs, each on the player closest to the boss on its side; Roles Mortal Slayer)
     - Grotesquerie: Act 1 (spread or stack debuffs with an arrow cleave each, four chasing Phagocyte Spotlights, Ravenous Reach, blood vessel Bursts with tank busters and a healer stack, The Fixer)
-    - Grotesquerie: Act 2 (four blobs, Cruel Coil's spinning ring, four α/β chains stretched through the gap, blob and chain towers, Constrictor, Splattershed)
+    - Grotesquerie: Act 2 (four blobs, Cruel Coil's spinning ring, four Î±/Î² chains stretched through the gap, blob and chain towers, Constrictor, Splattershed)
     - Grotesquerie: Act 3 (growth arrows, snakes dropping the floor to cardinal or intercardinal platforms, Metamitosis towers thrown onto the next platform under spread bursts, Split Scourge line busters, Venomous Scourge spreads, The Fixer)
-    - Curtain Call (chasing puddles, Rotting Flesh cured in the dragon head's cleave while Bursting Grotesquerie spreads outside it, support–DPS chains broken apart, blood vessels bursting, Splattershed)
+    - Curtain Call (chasing puddles, Rotting Flesh cured in the dragon head's cleave while Bursting Grotesquerie spreads outside it, supportâ€“DPS chains broken apart, blood vessels bursting, Splattershed)
     - Slaughtershed (Mortal Slayer's eight orbs, three Slaughtersheds with stack and spreads by role, blood vessels, half-room cleaves or corner knockbacks, Refreshing Overkill)
     - Replication 1 (Arcadia Aflame, two sets of Lindschrat clones with narrow cleaves, a fire partner stack and two dark baits, Snaking Kick's half-room cleave, Double Sobat's tank buster with its turning follow-up and Esoteric Finisher)
     - Replication 2 (player clones, boss clone tethers to pick up, Firefall Splash with thin cleaves, defamations, light party stacks and facing cones, Snaking Kick, Netherwrath partner stacks while the clones replay in order)
-    - Mutating Cells to Double Sobat (α/β mutations twice, Blood Mana orbs popped into the black holes' second wave, Blood Wakening's two waves, Netherworld stack, Arcadia Aflame, Double Sobat's turned repeat and Esoteric Finisher)
+    - Mutating Cells to Double Sobat (Î±/Î² mutations twice, Blood Mana orbs popped into the black holes' second wave, Blood Wakening's two waves, Netherworld stack, Arcadia Aflame, Double Sobat's turned repeat and Esoteric Finisher)
     - Idyllic Dream (player clone tethers, Replication's remembered cleaves, defamation and stack tethers to grab, light spreads and element towers on two platforms, portents, Reenactment from the player clones and the platform and tear clones)
     - Finale (second Idyllic Dream, Double Sobat, Esoteric Finisher on both tanks, Replication into two Arcadian Hells)
 
@@ -247,12 +247,12 @@ All using default NA pf strats unless noted otherwise:
 
 ## Support
 
-AsuMech is free. If it helps you, you can support it on [Ko-fi](https://ko-fi.com/asunnya) or with Pix (key
-`1286e0e5-ab51-4a73-9b3a-ec20e94b5da9`). The ♥ button in the plugin's window has both, with a Pix QR code.
+XIVMechSim is free. If it helps you, you can support it on [Ko-fi](https://ko-fi.com/asunnya) or with Pix (key
+`1286e0e5-ab51-4a73-9b3a-ec20e94b5da9`). The â™¥ button in the plugin's window has both, with a Pix QR code.
 
 #  Acknowledgments
 
-Thanks to [Anomek](https://github.com/anomek) for [AnoMech](https://github.com/anomek/AnoMech), the plugin AsuMech is built on. <!-- rename:keep -->
+Thanks to [Anomek](https://github.com/anomek) for [AnoMech](https://github.com/anomek/AnoMech), the plugin XIVMechSim is built on. <!-- rename:keep -->
 The engine, the zone and the sim core, and most of the scenarios, all started there.
 
 Thanks for contributors:
@@ -269,11 +269,12 @@ Thanks for contributors:
 * [Linqx](https://github.com/Linqx) - success/failure checkmarks
 * [Asunnya](https://github.com/Asunnya) - M9S, M10S, M11S, UWU P1 Garuda / P2 Ifrit / P3 Titan / Ultimate Annihilation, DSR P1 Knights / P2 Thordan / P3 Nidhogg / P4 Eyes / P5 Wrath / P5 Death / P6 Double Dragons / P7 Dragon-king, UCOB P1 Twintania / P2 Nael
 
-AsuMech leans heavily on the work of other Dalamud plugins. Huge thanks to their authors!  
+XIVMechSim leans heavily on the work of other Dalamud plugins. Huge thanks to their authors!  
 Without them, the following would not be possible:
 
-AsuMech's zone changes are built on **Hyperborea**, which served as the baseline for loading a solo duty arena.                                                                                                                                                                                   
+XIVMechSim's zone changes are built on **Hyperborea**, which served as the baseline for loading a solo duty arena.                                                                                                                                                                                   
 [Evernow](https://github.com/Evernow) has since improved that code and made it safer to use.                                                                                                                                                                                                      
 
 **FFXIV-RaidsRewritten** and **bossmod** were the initial inspiration for the project, though neither is part of the                                                                                                                                                                              
 codebase anymore.
+

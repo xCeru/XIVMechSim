@@ -1,11 +1,11 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this
 repository.
 
 ## What this is
 
-AsuMech is a Dalamud plugin that simulates FFXIV ultimate-raid mechanics client-side, so players can
+XIVMechSim is a Dalamud plugin that simulates FFXIV ultimate-raid mechanics client-side, so players can
 practice them solo or in multiplayer. It spawns fake `BattleChara`s (party doppels and bosses) in an
 inn, drives their casts and movement, and renders the real VFX, cast bars, tethers and HUD. 
 
@@ -18,20 +18,20 @@ inn, drives their casts and movement, and renders the real VFX, cast bars, tethe
 ## Tests
 
 - The user verifies most changes in game; unit tests cover the logic that can run headless.
-- NUnit suites: `tests/AsuMech.Tests` and `tests/AsuMech.Relay.Tests`. 
+- NUnit suites: `tests/XIVMechSim.Tests` and `tests/XIVMechSim.Relay.Tests`. 
 - Scenarios run headless against fakes (`ScenarioCatalogTests`: every strat, random seeds, no
   deaths). `IGameData` in tests (`DataminingGameData`) reads real sheets from
   xivapi/ffxiv-datamining CSVs downloaded into `obj/datamining/<commit>/`; bump `DataminingCommit`
-  in `AsuMech.Tests.csproj` for a newer patch, and add a sheet to `DataminingSheet` when `IGameData`
+  in `XIVMechSim.Tests.csproj` for a newer patch, and add a sheet to `DataminingSheet` when `IGameData`
   starts reading it.
 - Layout: one test file per concept tested, placed in the directory that mirrors the production
-  code it covers (`AsuMech.Relay/Server/` → `tests/AsuMech.Relay.Tests/Server/`). 
+  code it covers (`XIVMechSim.Relay/Server/` â†’ `tests/XIVMechSim.Relay.Tests/Server/`). 
   Fakes of a production interface go in a `Fakes/` folder beside that interface's package
-  (`AsuMech/Core/Native/Interfaces/` → `tests/AsuMech.Tests/Core/Native/Fakes/`);
+  (`XIVMechSim/Core/Native/Interfaces/` â†’ `tests/XIVMechSim.Tests/Core/Native/Fakes/`);
 
 ## Comments
 
-Write a comment only for what the code cannot say itself — rationale, a non-obvious constraint, why
+Write a comment only for what the code cannot say itself â€” rationale, a non-obvious constraint, why
 the obvious approach was avoided. Avoid comments that:
 - restate a symbol's name in prose (`// P5 arena state` above `InitP5Arena`);
 - restate literals or contract visible at a glance (`// TerritoryId 1363` beside
@@ -39,14 +39,14 @@ the obvious approach was avoided. Avoid comments that:
 - narrate what an edit changed (git records that);
 - re-explain what an interface member's own doc already says;
 - pile on examples for something trivial;
-- cite where a value came from — log filenames, pull numbers, capture dates, sample sizes, tool
+- cite where a value came from â€” log filenames, pull numbers, capture dates, sample sizes, tool
   invocations (`// Confirmed against 3 real pulls (Network_30208_*.log, pulls 2/3/5)`). State what
   the game does, not how it was measured. Provenance belongs in the session notes, not the source.
   The exception is a caveat that changes how the code should be trusted: mark a value that was never
   observed as UNVERIFIED, and keep a note that an approach was tried and found inert so nobody
   retries it.
 
-When unsure, cut it — sparse and load-bearing beats thorough. Scenario AI strats (`*Ai.cs`) go
+When unsure, cut it â€” sparse and load-bearing beats thorough. Scenario AI strats (`*Ai.cs`) go
 stricter: no comments, intent carried entirely by descriptive method names.
 
 **Don't trust comment**. They are often straight up wrong, written based on false evidence, not true in every 
@@ -55,31 +55,31 @@ communicate that with user and try to verify first.
 
 ## Architecture
 
-- **Projects.** `AsuMech/` (the plugin), `AsuMech.Relay/` (multiplayer relay library: wire format
-  in `Network/`, server in `Server/`), `AsuMech.Relay.Host/` (standalone relay exe + Dockerfile).
-- **Frame loop.** `Plugin.OnFrameworkUpdate` → `Natives.Tick` (first, so the zone guard runs even
-  when `Game.Tick` is paused or throws) → `RunController.Tick` → `Game.Tick` (`Core/Game/Game.cs`)
-  → `Multiplayer.Tick`. `Game.Tick` ticks the `InstanceSession` and checks for falls, then, unless
-  paused, ticks `EventScheduler` → `SimWorld.Tick` (map, party + `PartyHud` refresh, children, then
-  `EnemyList`) → `ScenarioSession`. All on the Framework thread. `EventTimeScale` scales all three
+- **Projects.** `XIVMechSim/` (the plugin), `XIVMechSim.Relay/` (multiplayer relay library: wire format
+  in `Network/`, server in `Server/`), `XIVMechSim.Relay.Host/` (standalone relay exe + Dockerfile).
+- **Frame loop.** `Plugin.OnFrameworkUpdate` â†’ `Natives.Tick` (first, so the zone guard runs even
+  when `Game.Tick` is paused or throws) â†’ `RunController.Tick` â†’ `Game.Tick` (`Core/Game/Game.cs`)
+  â†’ `Multiplayer.Tick`. `Game.Tick` ticks the `InstanceSession` and checks for falls, then, unless
+  paused, ticks `EventScheduler` â†’ `SimWorld.Tick` (map, party + `PartyHud` refresh, children, then
+  `EnemyList`) â†’ `ScenarioSession`. All on the Framework thread. `EventTimeScale` scales all three
   of those ticks, so sim-side cast, status and movement timers speed up with it; only the client's
   own animation runs at real time.
-- **`Core/SimObjects/`** — in-world entities (`SimWorld` root, `SimCharacter` / `SimEnemy` /
-  `SimParty`, `SimCast`, `SimStatus`, `SimTether`, …). Read the rules in the header of
+- **`Core/SimObjects/`** â€” in-world entities (`SimWorld` root, `SimCharacter` / `SimEnemy` /
+  `SimParty`, `SimCast`, `SimStatus`, `SimTether`, â€¦). Read the rules in the header of
   `ISimObject.cs` before adding a type: spawn through the parent's API (`SimWorld.SpawnEnemy`,
-  `SeatParty`, `Tether`, …), never `new` from outside; helpers live in `Core/`, not here.
-- **`Core/Game/`, `Core/Map/`, `Core/EnemyActions/`, `Core/UserActions/`** — orchestration (`Game`,
+  `SeatParty`, `Tether`, â€¦), never `new` from outside; helpers live in `Core/`, not here.
+- **`Core/Game/`, `Core/Map/`, `Core/EnemyActions/`, `Core/UserActions/`** â€” orchestration (`Game`,
   `EventScheduler`, `Movement`, party creation, AI), arena/map state, boss action definitions, and
   client-side resolution of the player's own actions.
-- **`Core/Native/`** — everything that touches the game client. `Interfaces/` is the game boundary
+- **`Core/Native/`** â€” everything that touches the game client. `Interfaces/` is the game boundary
   and the only part of Native that sim code (`Core/SimObjects`, `Core/Game`, `Core/Map`,
   `Scenarios`) may name. Sim code reaches the game through the static `Natives` locator (Plugin
   installs implementations, tests install fakes via `FakeGame.Install`) and per-object proxies
   (`IBattleCharaProxy`, `IEventObjectProxy`). Implementations hold no sim logic. Plugin glue
   (`Plugin.cs`, `RunController.cs`), Windows, Multiplayer and UserActions handlers may use
   `Implementations/` directly. Where Dalamud already
-  has a service interface (`IFramework`, `IChatGui`, …), call `Plugin.<Service>` and stand it in via
-  `tests/AsuMech.Tests/Support/DalamudServices.cs`; `IGameData` is the exception, because Lumina
+  has a service interface (`IFramework`, `IChatGui`, â€¦), call `Plugin.<Service>` and stand it in via
+  `tests/XIVMechSim.Tests/Support/DalamudServices.cs`; `IGameData` is the exception, because Lumina
   rows can't be built without game files.
 - **Native interop** walks `FFXIVClientStructs` types directly. 
 
@@ -92,7 +92,7 @@ communicate that with user and try to verify first.
 - **Keep it simple.** A scenario should read as a plain description of the fight. Logic that more
   than one scenario needs belongs in `Core/`, built once and reused, not copied between scenarios
   or hidden in a family's helper class.
-- **Structure.** `IZone` (territory, origin, waymarks) ← `IPhase` (weather, BGM) ← `IScenario`.
+- **Structure.** `IZone` (territory, origin, waymarks) â† `IPhase` (weather, BGM) â† `IScenario`.
   Each scenario points up at its phase, and `ScenarioCatalog` builds the menu tree from that. Register new
   scenarios in `ScenarioCatalog`. A family folder (`Scenarios/Top/`) holds `<Family>Zone.cs`,
   `<Family>Constants.cs` (IDs) and `<Family>Actions.cs` (`EnemyAction` definitions). Each scenario
@@ -150,3 +150,4 @@ Being rewritten. Existing code doesn't follow it yet.
   them itself and reports the result through its poses.
 - **Cleanup.** Multiplayer tracks what it spawned on each peer and clears it on run end,
   disconnect or host leave.
+
