@@ -91,7 +91,7 @@ internal sealed unsafe class DebugMenu
     // EObj 1EB83C (decimal 2013244) = the TOP P5 Sigma falling-orb tower; useful default.
     private string debugEObjRowIdText = "2013244";
 
-    // â”€â”€ Position logger â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ────────────────────────────────────────────────────────────────────────────────────────────── Position logger ──────────────────────────────────────────────────────────────────────────────────────────────
     // Ground-truth capture: every object table entry's live Position/Rotation to a CSV, every
     // real game tick, for reverse engineering a mechanic's movement curve by playing the
     // matching ARR replay back in-game. Every object is logged, since a capture shouldn't need

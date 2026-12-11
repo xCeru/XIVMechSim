@@ -193,7 +193,7 @@ internal sealed unsafe class PartyPanelWindow : Window
 
         var mismatched = mp.IsVersionMismatched(peerId);
         var name = mp.Session.NameOf(peerId) + (isHostRow ? " (host)" : "");
-        if (mismatched) ImGui.TextColored(WarnColor, $"{name} âš ");
+        if (mismatched) ImGui.TextColored(WarnColor, $"{name} ⚠");
         else if (stale) ImGui.TextColored(BadColor, name);
         else ImGui.TextUnformatted(name);
         if (mismatched && ImGui.IsItemHovered())
@@ -284,7 +284,7 @@ internal sealed unsafe class PartyPanelWindow : Window
     // Time since last broadcast, not latency, so no "fair" band.
     private static void DrawHostStatusDot(bool stale, float secondsSince)
     {
-        ImGui.TextColored(stale ? BadColor : GoodColor, "â—");
+        ImGui.TextColored(stale ? BadColor : GoodColor, "●");
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip(stale
                 ? $"No message from the host in {secondsSince:F0}s -- likely disconnected."
@@ -319,7 +319,7 @@ internal sealed unsafe class PartyPanelWindow : Window
         if (status is { } shown)
             tooltip += $"\nLast message: {shown.SecondsSinceLastSeen:F0}s ago";
 
-        ImGui.TextColored(color, "â—");
+        ImGui.TextColored(color, "●");
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(tooltip);
     }
 }

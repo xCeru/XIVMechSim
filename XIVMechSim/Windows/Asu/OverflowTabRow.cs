@@ -11,7 +11,7 @@ namespace XIVMechSim.Windows.Asu;
 // Group -1 means ungrouped; GroupLabels/GroupNames are indexed by Group.
 internal sealed record TabRowItem(string Label, int Group = -1, string? Tooltip = null);
 
-// A row of text tabs that folds what doesn't fit into a "â˜° N" popup on its left.
+// A row of text tabs that folds what doesn't fit into a "☰ N" popup on its left.
 internal static class OverflowTabRow
 {
     private const float SeparatorPx = 14f;

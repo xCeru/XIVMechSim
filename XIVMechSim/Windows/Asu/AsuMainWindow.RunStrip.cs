@@ -74,7 +74,7 @@ public sealed partial class AsuMainWindow
         }
         bool stop;
         using (AsuTheme.PushTextColor(AsuTheme.Bad))
-            stop = ImGui.Button("â–  Stop##strip-stop", size);
+            stop = ImGui.Button("■ Stop##strip-stop", size);
         if (stop) { EndWatch(); plugin.Runs.Reset(); }
         ImGui.SameLine();
         if (ImGuiComponents.IconButton("strip-report", FontAwesomeIcon.Bug)) OpenFeedback(FeedbackKind.Bug);

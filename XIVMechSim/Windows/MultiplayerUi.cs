@@ -201,14 +201,14 @@ internal sealed class MultiplayerUi
         switch (state)
         {
             case RelayServerStatus.Reachability.Online:
-                ImGui.TextColored(GoodColor, "â— Online");
+                ImGui.TextColored(GoodColor, "● Online");
                 break;
             case RelayServerStatus.Reachability.Unreachable:
-                ImGui.TextColored(BadColor, "â— Can't reach");
+                ImGui.TextColored(BadColor, "● Can't reach");
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip("No answer from this server. Check the address, or try again later.");
                 break;
             default:
-                ImGui.TextColored(MutedColor, "â— Checking...");
+                ImGui.TextColored(MutedColor, "● Checking...");
                 break;
         }
     }
@@ -323,7 +323,7 @@ internal sealed class MultiplayerUi
         }
         if (!mp.IsConnected && mp.ConnectionError is { } err) tooltip += $"\nLast error: {err}";
 
-        ImGui.TextColored(color, "â—");
+        ImGui.TextColored(color, "●");
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(tooltip);
     }
 
@@ -370,8 +370,8 @@ internal sealed class MultiplayerUi
         if (!mp.IsConnected)
         {
             ImGui.TextColored(mp.IsReconnecting ? WarnColor : BadColor, mp.IsReconnecting
-                ? $"âš  Reconnecting to the server... (attempt {mp.ReconnectAttempt})"
-                : "âš  Not connected to the server.");
+                ? $"⚠ Reconnecting to the server... (attempt {mp.ReconnectAttempt})"
+                : "⚠ Not connected to the server.");
             if (mp.ConnectionError is { } err) ImGui.TextColored(BadColor, $"Last error: {err}");
         }
 
@@ -379,7 +379,7 @@ internal sealed class MultiplayerUi
         if (!mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId))
         {
             var hostBuild = mp.Session.Builds.GetValueOrDefault(mp.Session.HostId);
-            ImGui.TextColored(WarnColor, "âš  Different AsuMech build than the host -- update before taking a seat.");
+            ImGui.TextColored(WarnColor, "⚠ Different AsuMech build than the host -- update before taking a seat.");
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip($"Yours: {PluginBuildInfo.Version} ({PluginBuildInfo.ShortChecksum})\nHost: {hostBuild?.Version ?? "?"} ({hostBuild?.ShortChecksum ?? "?"})");
         }
@@ -393,7 +393,7 @@ internal sealed class MultiplayerUi
             else if (mp.StartCheckFailureReason is { } startFail)
                 ImGui.TextColored(BadColor, startFail);
             else if (mp.IsConnected && StartBlockedReason(selection) is { } blocked && !mp.Session.Started)
-                ImGui.TextColored(WarnColor, $"âš  {blocked}");
+                ImGui.TextColored(WarnColor, $"⚠ {blocked}");
             else if (OwnStartRefusal() is { } own)
                 ImGui.TextColored(WarnColor, own);
             else if (mp.RunEndReason is { } runEnd)
@@ -412,7 +412,7 @@ internal sealed class MultiplayerUi
     // What keeps this client out of a run, shown before anyone presses Start; a settle passes by itself.
     private string? OwnStartRefusal()
         => mp.IsConnected && !mp.Session.Started && ZoneControl.StartBlockedReason(out var settling) is { } blocked && settling == null
-            ? $"âš  You can't start a run yet: {blocked}."
+            ? $"⚠ You can't start a run yet: {blocked}."
             : null;
 
     private string? StartBlockedReason(ScenarioSelection? selection)
