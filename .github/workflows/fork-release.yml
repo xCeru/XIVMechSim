@@ -20,6 +20,12 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Ensure remote URL
+      run: git remote set-url origin https://github.com/${{ github.repository }}.git
 
     - name: Install .NET
       uses: actions/setup-dotnet@v5
