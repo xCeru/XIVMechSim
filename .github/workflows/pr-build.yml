@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-2022
 
     env:
-      Solution_Name: AsuMech
+      Solution_Name: XIVMechSim
 
     steps:
     - name: Checkout
@@ -37,4 +37,3 @@ jobs:
     - name: Run tests
       # Fork: multiplayer is being rewritten upstream and its tests fail there too, so they're skipped here.
       run: dotnet test --configuration Release --no-build --logger GitHubActions --filter "FullyQualifiedName!~LinkInterruptionTests&FullyQualifiedName!~PeerParityTests&FullyQualifiedName!~ProtocolTests&FullyQualifiedName!~RelayClientTests&FullyQualifiedName!~RelayLoopbackTests&FullyQualifiedName!~SessionStreamTests&FullyQualifiedName!~DebugBotReplayTests"
-

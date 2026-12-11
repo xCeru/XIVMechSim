@@ -2,7 +2,7 @@ name: Fork release
 
 on:
   push:
-    branches: [ asunnya-release ]
+    branches: [ xivmechsim-release ]
     paths-ignore: [ pluginmaster.json, '**.md' ]
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        base=$(sed -n 's:.*<Version>\([0-9]*\.[0-9]*\.[0-9]*\)\.[0-9]*</Version>.*:\1:p' AsuMech/AsuMech.csproj)
+        base=$(sed -n 's:.*<Version>\([0-9]*\.[0-9]*\.[0-9]*\)\.[0-9]*</Version>.*:\1:p' XIVMechSim/XIVMechSim.csproj)
         last=$(gh release list -L 1000 --json tagName -q '.[].tagName' | sed -n "s/^v${base//./\\.}\.\([0-9]*\)$/\1/p" | sort -n | tail -n 1)
         echo "version=$base.$(( ${last:--1} + 1 ))" >> "$GITHUB_OUTPUT"
 
@@ -51,16 +51,20 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       # The packager drops the zip under bin/Release or bin/x64/Release depending on the solution platform.
       run: |
-        zip=$(find AsuMech/bin -name latest.zip -path '*Release*' | head -n 1)
-        if [ -z "$zip" ]; then echo "latest.zip not found under AsuMech/bin"; find AsuMech/bin -maxdepth 3; exit 1; fi
+        zip=$(find XIVMechSim/bin -name latest.zip -path '*Release*' | head -n 1)
+        if [ -z "$zip" ]; then echo "latest.zip not found under XIVMechSim/bin"; find XIVMechSim/bin -maxdepth 3; exit 1; fi
         echo "Publishing $zip"
         notes=$(mktemp)
         { jq -r '.[0].Changelog // empty' pluginmaster.json; echo; echo "Built from $GITHUB_SHA"; } > "$notes"
         gh release create "v${{ steps.version.outputs.version }}" "$zip" \
-          --target "$GITHUB_SHA" --title "AsuMech ${{ steps.version.outputs.version }}" --notes-file "$notes"
+          --target "$GITHUB_SHA" --title "XIVMechSim ${{ steps.version.outputs.version }}" --notes-file "$notes"
 
     - name: Update pluginmaster
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      # The links name the version: a client still holding the previous pluginmaster then gets the
+      # zip it expects, instead of "latest" moving under it and the install failing on a mismatch.
       run: |
         version="${{ steps.version.outputs.version }}"
         # The links name the version: a client still holding the previous pluginmaster then gets the
@@ -71,4 +75,4 @@ jobs:
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git add pluginmaster.json
         git commit -m "Release $version"
-        git push origin HEAD:asunnya-release
+        git push origin HEAD:xivmechsim-release
