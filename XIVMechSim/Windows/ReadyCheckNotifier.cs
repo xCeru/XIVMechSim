@@ -59,7 +59,7 @@ internal sealed unsafe class ReadyCheckNotifier : IDisposable
         notifiedFrom = check.From;
         var leave = Plugin.Config.LeaveSimOnReadyCheck;
         Print($"Ready check from {check.From}: {check.Left.TotalSeconds:F0}s to answer. "
-              + (leave ? "Leaving the sim so you can answer it." : "Answer it from the AsuMech window."));
+              + (leave ? "Leaving the sim so you can answer it." : "Answer it from the XIVMechSim window."));
         UIGlobals.PlayChatSoundEffect(ChatSound);
         if (leave) Plugin.Game.Leave();
     }
@@ -79,6 +79,7 @@ internal sealed unsafe class ReadyCheckNotifier : IDisposable
     private static string Squash(string text) => new(text.Where(c => !char.IsWhiteSpace(c)).ToArray());
 
     private static void Print(string text)
-        => Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.Urgent, Message = $"[AsuMech] {text}" });
+        => Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.Urgent, Message = $"[XIVMechSim] {text}" });
 }
+
 

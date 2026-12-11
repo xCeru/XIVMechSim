@@ -26,7 +26,7 @@ internal sealed class PictureViewer : Window
     private bool follow = true;
     private PartyRole role;
 
-    public PictureViewer() : base("Guide pictures###AsuMechPictures")
+    public PictureViewer() : base("Guide pictures###XIVMechSimPictures")
     {
         Size = new Vector2(DefaultWidthPx, DefaultWidthPx * 0.75f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -133,4 +133,5 @@ internal sealed class PictureViewer : Window
                 ImGui.TextWrapped(text);
     }
 }
+
 

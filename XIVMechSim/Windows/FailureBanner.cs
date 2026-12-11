@@ -21,7 +21,7 @@ internal sealed class FailureBanner : Window, IDisposable
     private DateTime shownAt;
 
     public FailureBanner()
-        : base("##AsuMechFailureBanner",
+        : base("##XIVMechSimFailureBanner",
             ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoBackground
             | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing
             | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.AlwaysAutoResize)
@@ -88,4 +88,5 @@ internal sealed class FailureBanner : Window, IDisposable
         ImGui.TextColored(color, text);
     }
 }
+
 

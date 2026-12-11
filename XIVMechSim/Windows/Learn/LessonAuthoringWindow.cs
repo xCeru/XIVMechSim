@@ -32,7 +32,7 @@ internal sealed class LessonAuthoringWindow : Window
     private float stateAt = -1f;
     private IScenario? stateOf;
 
-    public LessonAuthoringWindow(Game game) : base("Lesson authoring###AsuMechLessonAuthoring")
+    public LessonAuthoringWindow(Game game) : base("Lesson authoring###XIVMechSimLessonAuthoring")
     {
         this.game = game;
         Size = new Vector2(620f, 520f);
@@ -112,7 +112,7 @@ internal sealed class LessonAuthoringWindow : Window
         }
         ImGui.SameLine();
         if (ImGui.SmallButton("Reload##lesson-dev")) LessonLoader.Refresh(force: true);
-        if (LessonLoader.DevDirectory is null) Muted("Point this at a folder of lesson JSON files (e.g. the repo's AsuMech/Learn/Lessons). They shadow the embedded lessons and reload on save.");
+        if (LessonLoader.DevDirectory is null) Muted("Point this at a folder of lesson JSON files (e.g. the repo's XIVMechSim/Learn/Lessons). They shadow the embedded lessons and reload on save.");
         else
         {
             Muted($"{LessonLoader.DevCount} lesson(s) from files, read {LessonLoader.LastReload:HH:mm:ss} UTC");
@@ -189,5 +189,6 @@ internal sealed class LessonAuthoringWindow : Window
         using (AsuTheme.PushTextColor(AsuTheme.Muted)) ImGui.TextWrapped(text);
     }
 }
+
 
 

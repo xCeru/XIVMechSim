@@ -25,7 +25,7 @@ public sealed partial class AsuMainWindow : Window, IDisposable, IPanelHost
     // Last frame's content height: the window is as tall as what it shows, width stays the player's.
     private float contentHeight;
 
-    public AsuMainWindow(Plugin plugin) : base("AsuMech###AsuMainWindow")
+    public AsuMainWindow(Plugin plugin) : base("XIVMechSim###AsuMainWindow")
     {
         this.plugin = plugin;
         multiplayerUi = new MultiplayerUi(plugin);
@@ -170,4 +170,5 @@ public sealed partial class AsuMainWindow : Window, IDisposable, IPanelHost
 
     private static void Gap() => ImGui.Dummy(new Vector2(0f, AsuTheme.RowGap * 0.25f));
 }
+
 

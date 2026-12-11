@@ -13,9 +13,9 @@ internal sealed class SupportWindow : Window
     // The Ko-fi card hides while this is empty.
     public const string KoFi = "https://ko-fi.com/asunnya";
     public const string PixKey = "1286e0e5-ab51-4a73-9b3a-ec20e94b5da9";
-    // The key's static BR Code. Its name field reads ASUMECH: the payer's bank shows the name the
+    // The key's static BR Code. Its name field reads XIVMechSim: the payer's bank shows the name the
     // key is registered to, never this one, so the code itself names nobody.
-    public const string PixCode = "00020126580014br.gov.bcb.pix01361286e0e5-ab51-4a73-9b3a-ec20e94b5da95204000053039865802BR5907ASUMECH6009SAO PAULO62070503***6304014C";
+    public const string PixCode = "00020126580014br.gov.bcb.pix01361286e0e5-ab51-4a73-9b3a-ec20e94b5da95204000053039865802BR5907XIVMechSim6009SAO PAULO62070503***6304014C";
     private const string PixQrResource = "XIVMechSim.Windows.Asu.Images.pix-qr.png";
     private const float QrSizePx = 168f;
 
@@ -27,7 +27,7 @@ internal sealed class SupportWindow : Window
     private IDisposable? theme;
     private double copiedAt = double.NegativeInfinity;
 
-    public SupportWindow() : base("Support AsuMech###AsuMechSupport", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
+    public SupportWindow() : base("Support XIVMechSim###XIVMechSimSupport", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
     }
 
@@ -55,11 +55,11 @@ internal sealed class SupportWindow : Window
     {
         using (AsuTheme.PushTextColor(AsuTheme.Accent)) Icon(FontAwesomeIcon.Heart);
         ImGui.SameLine();
-        ImGui.TextUnformatted("Support AsuMech");
+        ImGui.TextUnformatted("Support XIVMechSim");
         using (AsuTheme.PushTextColor(AsuTheme.Muted))
         {
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + CardWidthPx * AsuTheme.Scale);
-            ImGui.TextUnformatted("AsuMech is free and always will be. If it helped you clear, you can chip in here.");
+            ImGui.TextUnformatted("XIVMechSim is free and always will be. If it helped you clear, you can chip in here.");
             ImGui.PopTextWrapPos();
         }
     }
@@ -134,5 +134,6 @@ internal sealed class SupportWindow : Window
         ImGui.PopFont();
     }
 }
+
 
 

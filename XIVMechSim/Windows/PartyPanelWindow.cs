@@ -28,7 +28,7 @@ internal sealed unsafe class PartyPanelWindow : Window
     internal bool RequestedOpen { get; private set; } = true;
 
     internal PartyPanelWindow(IPanelHost host, MultiplayerManager mp)
-        : base("###AnoMechPartyPanel")
+        : base("###XIVMechSimPartyPanel")
     {
         Host = host;
         this.mp = mp;
@@ -323,4 +323,5 @@ internal sealed unsafe class PartyPanelWindow : Window
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(tooltip);
     }
 }
+
 

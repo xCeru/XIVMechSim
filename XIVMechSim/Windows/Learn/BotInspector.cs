@@ -18,7 +18,7 @@ internal sealed class BotInspector : Window
     private const float RightMarginPx = 20f;
     private const float TopPx = 330f;
 
-    public BotInspector() : base("Bot inspector###AsuMechBotInspector")
+    public BotInspector() : base("Bot inspector###XIVMechSimBotInspector")
     {
         Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing
                 | ImGuiWindowFlags.NoSavedSettings;
@@ -64,4 +64,5 @@ internal sealed class BotInspector : Window
         ImGui.PopTextWrapPos();
     }
 }
+
 

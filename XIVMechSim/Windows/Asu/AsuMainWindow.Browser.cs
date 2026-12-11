@@ -27,7 +27,7 @@ public sealed partial class AsuMainWindow
         var groups = CatalogView.Groups(Catalog.Zones, ExpansionScope, TypeScope);
         if (groups.Count == 0)
         {
-            Muted($"No {TypeScope?.ToLowerInvariant() ?? ""} fights for {ExpansionScope ?? "this scope"} in AsuMech yet.".Replace("  ", " "));
+            Muted($"No {TypeScope?.ToLowerInvariant() ?? ""} fights for {ExpansionScope ?? "this scope"} in XIVMechSim yet.".Replace("  ", " "));
             DrawRequestLink(FeedbackKind.Scenario);
             return;
         }
@@ -208,5 +208,6 @@ public sealed partial class AsuMainWindow
 
     private static string FormatTime(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 }
+
 
 

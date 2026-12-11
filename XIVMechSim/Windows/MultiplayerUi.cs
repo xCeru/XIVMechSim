@@ -130,7 +130,7 @@ internal sealed class MultiplayerUi
             ImGui.TextColored(WarnColor, endReason);
     }
 
-    internal const string RelayReadmeUrl = "https://github.com/Asunnya/AsuMech/blob/master/XIVMechSim.Relay.Host/README.md";
+    internal const string RelayReadmeUrl = "https://github.com/xCeru/XIVMechSim/blob/master/XIVMechSim.Relay.Host/README.md";
     private static readonly Vector4 LinkColor = new(0.45f, 0.7f, 1f, 1f);
 
     internal static void DrawLink(string label, string url)
@@ -379,7 +379,7 @@ internal sealed class MultiplayerUi
         if (!mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId))
         {
             var hostBuild = mp.Session.Builds.GetValueOrDefault(mp.Session.HostId);
-            ImGui.TextColored(WarnColor, "⚠ Different AsuMech build than the host -- update before taking a seat.");
+            ImGui.TextColored(WarnColor, "⚠ Different XIVMechSim build than the host -- update before taking a seat.");
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip($"Yours: {PluginBuildInfo.Version} ({PluginBuildInfo.ShortChecksum})\nHost: {hostBuild?.Version ?? "?"} ({hostBuild?.ShortChecksum ?? "?"})");
         }
@@ -463,7 +463,7 @@ internal sealed class MultiplayerUi
         scenario.DrawMultiplayerSettings();
     }
 
-    private const string MechanicsPopupId = "Mechanics###AnoMechAssignMechanics";
+    private const string MechanicsPopupId = "Mechanics###XIVMechSimAssignMechanics";
 
     // The mechanic a given player carries (a number, an Accretion, a tether) is a different
     // question from the fight-wide rolls, so it gets its own dialog.
@@ -490,5 +490,6 @@ internal sealed class MultiplayerUi
         ImGui.EndPopup();
     }
 }
+
 
 

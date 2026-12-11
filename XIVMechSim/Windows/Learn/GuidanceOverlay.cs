@@ -27,7 +27,7 @@ internal sealed class GuidanceOverlay : Window
     private (string Text, Vector4 Color, DateTime Until)? result;
     private LessonDirector? subscribed;
 
-    public GuidanceOverlay() : base("##AsuMechGuidance")
+    public GuidanceOverlay() : base("##XIVMechSimGuidance")
     {
         Flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar
                 | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoSavedSettings
@@ -191,7 +191,7 @@ internal sealed class GuidanceOverlay : Window
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.AlwaysAutoResize
             | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoMove;
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        if (ImGui.Begin("##AsuMechGuidanceFold", flags))
+        if (ImGui.Begin("##XIVMechSimGuidanceFold", flags))
         {
             if (ImGuiComponents.IconButton("fold", collapsed ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp))
             {
@@ -204,4 +204,5 @@ internal sealed class GuidanceOverlay : Window
         ImGui.PopStyleVar();
     }
 }
+
 

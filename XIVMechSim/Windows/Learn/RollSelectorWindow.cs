@@ -21,7 +21,7 @@ internal sealed class RollSelectorWindow : Window
 
     private readonly Plugin plugin;
 
-    public RollSelectorWindow(Plugin plugin) : base("Rolls###AsuMechRolls")
+    public RollSelectorWindow(Plugin plugin) : base("Rolls###XIVMechSimRolls")
     {
         this.plugin = plugin;
         Size = new Vector2(520f, 360f);
@@ -113,5 +113,6 @@ internal sealed class RollSelectorWindow : Window
         pinnedLabel = null;
     }
 }
+
 
 

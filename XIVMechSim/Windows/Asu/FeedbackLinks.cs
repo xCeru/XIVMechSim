@@ -15,7 +15,7 @@ internal sealed record FeedbackIssue(string Title, string Body, string Url);
 // URL needs triage rights and 404s for everyone else.
 internal static class FeedbackLinks
 {
-    public const string Repository = "https://github.com/Asunnya/AsuMech";
+    public const string Repository = "https://github.com/xCeru/XIVMechSim";
     public const string Discord = "https://discord.gg/y6kTkdaXjz";
 
     // GitHub answers 414 to long query strings.
@@ -64,8 +64,9 @@ internal static class FeedbackLinks
                 sb.AppendLine($"- Seed: {(c.Seed is { } seed ? seed.ToString() : "unknown")}");
                 break;
         }
-        sb.AppendLine($"_AsuMech {c.Version}. No character name or world is included._");
+        sb.AppendLine($"_XIVMechSim {c.Version}. No character name or world is included._");
         return sb.ToString();
     }
 }
+
 

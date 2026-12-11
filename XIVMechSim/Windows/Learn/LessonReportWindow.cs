@@ -13,7 +13,7 @@ namespace XIVMechSim.Windows.Learn;
 // the Exam shows nothing during the run.
 internal sealed class LessonReportWindow : Window, IDisposable
 {
-    public LessonReportWindow() : base("Lesson report###AsuMechLessonReport")
+    public LessonReportWindow() : base("Lesson report###XIVMechSimLessonReport")
     {
         Size = new Vector2(560f, 380f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -156,5 +156,6 @@ internal sealed class LessonReportWindow : Window, IDisposable
         _ => "Mechanic failed",
     };
 }
+
 
 

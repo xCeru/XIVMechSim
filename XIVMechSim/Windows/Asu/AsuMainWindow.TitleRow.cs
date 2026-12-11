@@ -19,7 +19,7 @@ public sealed partial class AsuMainWindow
     private void DrawTitleRow(Game game)
     {
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("AsuMech");
+        ImGui.TextUnformatted("XIVMechSim");
         var (label, color) = RunState.Status(game, Selected);
         ImGui.SameLine();
         using (AsuTheme.PushTextColor(color))
@@ -69,7 +69,7 @@ public sealed partial class AsuMainWindow
     private void DrawMinimized(Game game)
     {
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("AsuMech");
+        ImGui.TextUnformatted("XIVMechSim");
         var (label, color) = RunState.Status(game, Selected);
         var status = $"· {label}";
         Flow.SameLineIfFits(Flow.TextWidth(status));
@@ -98,5 +98,6 @@ public sealed partial class AsuMainWindow
         return clicked;
     }
 }
+
 
 

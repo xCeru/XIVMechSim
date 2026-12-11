@@ -47,7 +47,7 @@ internal sealed class ToolboxViewer : Window
     private bool follow = true;
     private PartyRole role;
 
-    public ToolboxViewer() : base("Toolbox###AsuMechToolbox")
+    public ToolboxViewer() : base("Toolbox###XIVMechSimToolbox")
     {
         Size = new Vector2(DefaultSizePx, DefaultSizePx + 120f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -332,4 +332,5 @@ internal sealed class ToolboxViewer : Window
         catch (FormatException) { return fallback; }
     }
 }
+
 

@@ -17,7 +17,7 @@ internal sealed class MitOverlay : Window
     private const float BottomMarginPx = 180f;
     private const int Upcoming = 3;
 
-    public MitOverlay() : base("##AsuMechMitStrip")
+    public MitOverlay() : base("##XIVMechSimMitStrip")
     {
         Flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoBackground
                 | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNavFocus
@@ -91,5 +91,6 @@ internal sealed class MitOverlay : Window
         ImGui.Dummy(new Vector2(width, height));
     }
 }
+
 
 

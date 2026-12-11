@@ -66,7 +66,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
     private AoeQuery? lastRecordedQuery;
 
     public DamageDebugWindow(Plugin plugin)
-        : base("Damage Debug##AsuMechDamageDebug")
+        : base("Damage Debug##XIVMechSimDamageDebug")
     {
         this.plugin = plugin;
         IsOpen = false;
@@ -205,7 +205,7 @@ internal sealed class DamageDebugWindow : Window, IDisposable
         try
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"AsuMech damage debug dump -- {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine($"XIVMechSim damage debug dump -- {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine();
 
             CharacterFind<SimCharacter>? hitFind = null;
@@ -381,4 +381,5 @@ internal sealed class DamageDebugWindow : Window, IDisposable
     }
 }
 #endif
+
 

@@ -28,7 +28,7 @@ internal sealed class GhostOverlay : Window
     private GhostTrack? track;
     private string? alignedFor;
 
-    public GhostOverlay() : base("##AsuMechGhost")
+    public GhostOverlay() : base("##XIVMechSimGhost")
     {
         Flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar
                 | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoSavedSettings
@@ -113,4 +113,5 @@ internal sealed class GhostOverlay : Window
         }
     }
 }
+
 

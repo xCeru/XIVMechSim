@@ -62,13 +62,13 @@ internal sealed class StepDrillRunner : IDisposable
         Streak = 0;
         if (queued.Count == 0)
         {
-            if (Runs > 0) Plugin.ChatGui.Print($"[AsuMech] Drill done: {StepDrillPlanner.AdaptiveStreak} in a row on every step.");
+            if (Runs > 0) Plugin.ChatGui.Print($"[XIVMechSim] Drill done: {StepDrillPlanner.AdaptiveStreak} in a row on every step.");
             End();
             return;
         }
         var next = queued.Dequeue();
         Active = spec with { Step = next, Window = StepDrillPlanner.Window(next) };
-        Plugin.ChatGui.Print($"[AsuMech] Next in the drill: {next.Title ?? MasteryStore.StepId(next.Key)}.");
+        Plugin.ChatGui.Print($"[XIVMechSim] Next in the drill: {next.Title ?? MasteryStore.StepId(next.Key)}.");
     }
 
     public void Start(LessonReport report, LessonStep step)
@@ -134,4 +134,5 @@ internal sealed class StepDrillRunner : IDisposable
         if (ReferenceEquals(Instance, this)) Instance = null;
     }
 }
+
 

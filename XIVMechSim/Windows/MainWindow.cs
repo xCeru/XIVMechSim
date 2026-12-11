@@ -75,7 +75,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
     internal DebugMenu DebugMenu => debugMenu;
 #endif
 
-    // <Version> from AnoMech.csproj flows into the assembly version; surface it in the
+    // <Version> from XIVMechSim.csproj flows into the assembly version; surface it in the
     // title bar. Use a ### id so the window identity stays "MainWindow" across versions.
     private static readonly string TitleText = TitleWithVersion();
 
@@ -83,7 +83,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
     {
         var v = Assembly.GetExecutingAssembly().GetName().Version;
         var version = v is null ? "" : $" v{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-        return $"AsuMech{version}###MainWindow";
+        return $"XIVMechSim{version}###MainWindow";
     }
 
     // The title bar still shows while the window is collapsed for the run.
@@ -123,7 +123,7 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
         };
         TitleBarButtons.Add(autoCollapseButton);
 
-        // Small gear opens the settings window (same toggle as /asumech config).
+        // Small gear opens the settings window (same toggle as /XIVMechSim config).
         TitleBarButtons.Add(new TitleBarButton
         {
             Icon = FontAwesomeIcon.Cog,
@@ -899,5 +899,6 @@ public unsafe class MainWindow : Window, IDisposable, IPanelHost
         ImGui.PopStyleColor();
     }
 }
+
 
 

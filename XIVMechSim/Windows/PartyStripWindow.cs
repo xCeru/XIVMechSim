@@ -24,7 +24,7 @@ internal sealed class PartyStripWindow : Window
     private readonly MainWindow mainWindow;
 
     internal PartyStripWindow(MainWindow mainWindow)
-        : base("###AnoMechPartyStrip")
+        : base("###XIVMechSimPartyStrip")
     {
         this.mainWindow = mainWindow;
         Flags = BaseFlags | ImGuiWindowFlags.NoInputs;
@@ -68,4 +68,5 @@ internal sealed class PartyStripWindow : Window
         ImGui.PopStyleColor();
     }
 }
+
 

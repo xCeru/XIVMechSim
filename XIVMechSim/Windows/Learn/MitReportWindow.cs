@@ -11,7 +11,7 @@ namespace XIVMechSim.Windows.Learn;
 // Mechanic × expected × used × deviation for the last run, the player's column only.
 internal sealed class MitReportWindow : Window
 {
-    public MitReportWindow() : base("Mitigation report###AsuMechMitReport")
+    public MitReportWindow() : base("Mitigation report###XIVMechSimMitReport")
     {
         Size = new Vector2(620f, 380f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -64,5 +64,6 @@ internal sealed class MitReportWindow : Window
                 ImGui.TextWrapped($"Off plan: {string.Join(", ", off.Select(u => $"{MitCatalog.Find(u.ActionId)?.Name} @ {u.Time:0}s"))}");
     }
 }
+
 
 

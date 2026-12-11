@@ -19,7 +19,7 @@ internal sealed class HazardOverlay : Window
     private const float OutsideFill = 0.08f;
     private const int Segments = 48;
 
-    public HazardOverlay() : base("##AsuMechHazards")
+    public HazardOverlay() : base("##XIVMechSimHazards")
     {
         Flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar
                 | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoSavedSettings
@@ -86,4 +86,5 @@ internal sealed class HazardOverlay : Window
         }
     }
 }
+
 

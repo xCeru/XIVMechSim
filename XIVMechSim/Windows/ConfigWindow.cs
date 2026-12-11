@@ -20,7 +20,7 @@ public class ConfigWindow : Window, IDisposable
     private string relayPassword;
     private bool askedForLocations;
 
-    public ConfigWindow(Plugin plugin) : base("AsuMech Settings###AnoMechConfig")
+    public ConfigWindow(Plugin plugin) : base("XIVMechSim Settings###XIVMechSimConfig")
     {
         Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoScrollbar |
                 ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.AlwaysAutoResize;
@@ -591,7 +591,7 @@ public class ConfigWindow : Window, IDisposable
             {
                 var deleted = XIVMechSim.Core.Game.Trace.RecordingFiles.DeleteAll(recorder.Directory, recorder.Writing);
                 confirmClearRecordings = false;
-                Plugin.ChatGui.Print($"[AsuMech] Deleted {deleted} recording{(deleted == 1 ? "" : "s")}.");
+                Plugin.ChatGui.Print($"[XIVMechSim] Deleted {deleted} recording{(deleted == 1 ? "" : "s")}.");
             }
         ImGui.SameLine();
         if (ImGui.SmallButton("Cancel##clear-recordings-cancel")) confirmClearRecordings = false;
@@ -604,4 +604,5 @@ public class ConfigWindow : Window, IDisposable
         return false;
     }
 }
+
 

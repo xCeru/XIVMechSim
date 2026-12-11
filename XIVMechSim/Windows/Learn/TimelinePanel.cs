@@ -21,7 +21,7 @@ internal sealed class TimelinePanel : Window
     private string? loadedFor;
     private CastTimeline? timeline;
 
-    public TimelinePanel() : base("##AsuMechTimeline")
+    public TimelinePanel() : base("##XIVMechSimTimeline")
     {
         Flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoBackground
                 | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNavFocus
@@ -92,5 +92,6 @@ internal sealed class TimelinePanel : Window
         ImGui.Dummy(new Vector2(width, height));
     }
 }
+
 
 
