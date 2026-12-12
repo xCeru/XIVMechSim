@@ -59,6 +59,7 @@ using XIVMechSim.Scenarios.Fru.P5FulgentBlade;
 using XIVMechSim.Scenarios.Fru.P5PandorasBox;
 using XIVMechSim.Scenarios.Fru.P5ParadiseLost;
 using XIVMechSim.Scenarios.Fru.P5ParadiseRegained;
+using XIVMechSim.Scenarios.Top.P1Pantokrator;
 using XIVMechSim.Scenarios.Top.P1ProgramLoop;
 using XIVMechSim.Scenarios.Top.P2PartySynergy;
 using XIVMechSim.Scenarios.Top.P3HelloWorld;
@@ -213,6 +214,7 @@ public sealed class ScenarioCatalog
         new FruP5FulgentBlade3Scenario(),
         new FruP5ParadiseLostScenario(),
         new TopP1ProgramLoopScenario(),
+        new TopP1PantokratorScenario(),
         new TopP2PartySynergyScenario(),
         new TopP3IntermissionScenario(),
         new TopP3HelloWorldScenario(),

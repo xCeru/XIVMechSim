@@ -458,7 +458,8 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
         => At(TowerTimes[set] - ClaimBeforeTower, () =>
         {
             // LPDU: within each tower set, higher priority = clockwise (Attack1), lower = counter-clockwise (Attack2)
-            var markers = LoopMarkers(-1, set + 1); // -1 = ignore tether assignment
+            // Only assign tower markers (skip tethers with -1)
+            var markers = LoopMarkers(-1, set + 1);
             var towerRoles = state.WithNumber(set + 1).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList();
             
             // Higher priority (index 0) = clockwise from waymark 4 = Attack1
@@ -660,10 +661,13 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
     {
         var markers = new Dictionary<PartyRole, Sign>();
 
-        // Tethers: top 2 by priority in tether group get Ignore1/Ignore2
-        var tetherRoles = state.WithNumber(tetherNumber).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList();
-        markers[tetherRoles[0]] = Sign.Ignore1;
-        markers[tetherRoles[1]] = Sign.Ignore2;
+        // Tethers: top 2 by priority in tether group get Ignore1/Ignore2 (skip if tetherNumber < 1)
+        if (tetherNumber >= 1)
+        {
+            var tetherRoles = state.WithNumber(tetherNumber).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList();
+            markers[tetherRoles[0]] = Sign.Ignore1;
+            markers[tetherRoles[1]] = Sign.Ignore2;
+        }
 
         // Towers: within the tower group, higher priority = clockwise (Attack1), lower = counter-clockwise (Attack2)
         var towerRoles = state.WithNumber(towerNumber).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList();
