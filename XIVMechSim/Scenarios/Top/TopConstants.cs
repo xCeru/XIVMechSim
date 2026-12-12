@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
@@ -80,7 +80,11 @@ public static class TopConstants
         public const uint OmegaBeetle = 15708;        // 0x3D5C â€” P1 boss
         public const uint OmegaFinal = 15717;         // 0x3D65 â€” P3 boss
         public const uint CosmoMeteor = 15726;        // 0x3D6E â€” P6 big meteor
-        public const uint CosmoComet = 15727;         // 0x3D6F â€” P6 small comet
+        public const uint CosmoComet = 15727;         // 0x3D6F — P6 small comet
+
+        // Pantokrator P1
+        public const uint OmegaP1Pantokrator = 15728;  // 0x3D70 — P1 Pantokrator boss
+        public const uint Helper = 9020;               // 0x233C — generic invisible helper (same as OmegaHelper)
     }
 
     public static class BNpcLayoutId
@@ -101,6 +105,9 @@ public static class TopConstants
         public const uint RocketPunchYellow = 0x91D1E8;
         public const uint RocketPunchBlue = 0x91D1E9;
         public const uint AlphaOmega = 0x91E4E6;
+
+        // Pantokrator P1
+        public const uint OmegaP1Pantokrator = 0x91E4E7;
     }
 
     public static class BNpcNameId
@@ -123,6 +130,10 @@ public static class TopConstants
         public const uint OmegaIntermission = 7666;     // speaks the merge's lines
         public const uint CosmoMeteor = 12259;
         public const uint CosmoComet = 12260;
+
+        // Pantokrator P1
+        public const uint OmegaP1Pantokrator = 12261;
+        public const uint Helper = 7695;
     }
 
     public static class EObjId
@@ -351,6 +362,11 @@ public static class TopConstants
         public const uint CosmoMeteorEnrage = 31669;                // 0x7BB5, cast by any comet or meteor left standing
         public const uint CosmoMeteorSpread = 32699;                // 0x7FBB
         public const uint MagicNumber = 31670;                      // 0x7BB6
+
+        // Pantokrator P1
+        public const uint Pantokrator = 31507;                  // 0x7B0B — main cast
+        public const uint FlameThrowerRot = 32368;              // 0x7E70 (alias for FlameThrower)
+        public const uint AtomicRay = 31480;                    // 0x7AF8 — enrage
     }
 
     public static class StatusId
@@ -415,6 +431,25 @@ public static class TopConstants
         public const ushort HWImmuneDefamation = 3431;              // 'overflow debugger'
         public const ushort HWImmuneRedRot = 3432;                  // 'underflow debugger'
         public const ushort HWImmuneBlueRot = 3433;                 // 'performance debugger'
+
+        // Pantokrator P1 debuffs
+        // In Line assignments (applied at Pantokrator resolve +68.71s)
+        public const ushort PantokratorInLine1 = 3004;  // 0xBBC — First in Line (same as FirstInLine)
+        public const ushort PantokratorInLine2 = 3005;  // 0xBBD — Second in Line (same as SecondInLine)
+        public const ushort PantokratorInLine3 = 3006;  // 0xBBE — Third in Line (same as ThirdInLine)
+        public const ushort PantokratorInLine4 = 3451;  // 0xD7B — Fourth in Line (same as FourthInLine)
+
+        // Guided Missile Kyrios timers (applied with In Line, expire at different times)
+        public const ushort GuidedMissileKyrios12s = 3495;  // 0xDA7 — 12s timer (First in Line)
+        public const ushort GuidedMissileKyrios18s = 3496;  // 0xDA8 — 18s timer (Second in Line)
+        public const ushort GuidedMissileKyrios24s = 3497;  // 0xDA9 — 24s timer (Third in Line)
+        public const ushort GuidedMissileKyrios30s = 3498;  // 0xDAA — 30s timer (Fourth in Line)
+
+        // Condensed Wave Cannon Kyrios timers
+        public const ushort CondensedWaveCannonKyrios12s = 3507;  // 0xDB3 — 12s timer (Third in Line)
+        public const ushort CondensedWaveCannonKyrios18s = 3508;  // 0xDB4 — 18s timer (Fourth in Line)
+        public const ushort CondensedWaveCannonKyrios24s = 3509;  // 0xDB5 — 24s timer (First in Line)
+        public const ushort CondensedWaveCannonKyrios30s = 3510;  // 0xDB6 — 30s timer (Second in Line)
     }
 
     public static class TetherId
@@ -504,6 +539,10 @@ public static class TopConstants
         public static readonly Placement LegsSideHelperPlacement = new(new Vector3(0f, 0f, -10f), 0f);
         public static readonly Vector3 LegsSideTargetL = new(22f, 0f, -50f);
         public static readonly Vector3 LegsSideTargetR = new(-22f, 0f, -50f);
+
+        // Pantokrator P1 geometry
+        public const float FlameThrowerAngle = 60f * MathF.PI / 180f;  // 60° cone
+        public const float BallisticImpactRadius = 5f;
     }
 
     public static class BgmId
