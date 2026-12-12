@@ -2,11 +2,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Authors>Asunnya, Anomek</Authors>
+    <Authors>xCeru, Asunnya, Anomek</Authors>
     <Version>0.6.1.0</Version>
     <Description>Simulate ultimate raid mechanics solo client-side</Description>
     <RootNamespace>XIVMechSim</RootNamespace>
-    <PackageProjectUrl>https://github.com/Asunnya/AsuMech</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/xCeru/XIVMechSim</PackageProjectUrl>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
