@@ -119,21 +119,28 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
     private void PlanFirstSet(float carryTime, float walkOutTime)
     {
         var towers = state.Towers[0];
-        foreach (var left in new[] { true, false })
+        // Index 0 = higher priority = clockwise, Index 1 = lower priority = counter-clockwise
+        for (var idx = 0; idx < 2; idx++)
         {
-            var holder = Member(3, left);
-            var cardinal = DropCardinal(towers, left);
+            var cw = idx == 0;
+            var holder = Member(3, idx);
+            var cardinal = DropCardinalForDirection(towers, cw);
             TakeYourTether(TethersAppear, holder, 3, carryTime, cardinal, walkOutTime, viaSouth: true, BlasterTimes[0] - StopTakingBeforeBlaster);
         }
-        foreach (var left in new[] { true, false })
+        for (var idx = 0; idx < 2; idx++)
         {
-            WalkAround(carryTime, Member(1, left), SoakSpot(towers, left), TowerTimes[0] - SettleBeforeTower, mustArrive: true, 0);
-            WalkAround(carryTime, Member(2, left), BesideTower(towers, TowerCardinal(towers, left), IdleOutset), BlasterTimes[0] - SettleBeforeBlaster,
+            var cw = idx == 0;
+            WalkAround(carryTime, Member(1, idx), SoakSpotForDirection(towers, cw), TowerTimes[0] - SettleBeforeTower, mustArrive: true, 0);
+            WalkAround(carryTime, Member(2, idx), BesideTower(towers, TowerCardinalForDirection(towers, cw), IdleOutset), BlasterTimes[0] - SettleBeforeBlaster,
                 mustArrive: false, 0);
-            WalkAround(carryTime, Member(4, left), TakerWaitSpot(towers, left), BlasterTimes[0] - SettleBeforeBlaster, mustArrive: false, 0);
+            WalkAround(carryTime, Member(4, idx), TakerWaitSpotForDirection(towers, cw), BlasterTimes[0] - SettleBeforeBlaster, mustArrive: false, 0);
         }
-        foreach (var left in new[] { true, false })
-            planned[Member(3, left)] = holdSpots[Member(3, left)] = HoldSpot(DropCardinal(towers, left));
+        for (var idx = 0; idx < 2; idx++)
+        {
+            var cw = idx == 0;
+            var role = Member(3, idx);
+            planned[role] = holdSpots[role] = HoldSpot(DropCardinalForDirection(towers, cw));
+        }
     }
 
     private void PlanHandOver(int set, float blaster)
@@ -146,30 +153,38 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
         var lastHandOver = set == 2;
         var settle = BlasterTimes[set + 1] - SettleBeforeBlaster;
 
-        foreach (var left in new[] { true, false })
-            TakeYourTether(blaster, Member(newHolder, left), newHolder, blaster + CarryAfterBlaster, DropCardinal(next, left), blaster + WalkOutAfterBlaster,
-                viaSouth: false, BlasterTimes[set + 1] - StopTakingBeforeBlaster);
-
-        var passedTowers = NearestTowers(next, Member(oldHolder, true), Member(oldHolder, false));
-        var soakedTowers = NearestTowers(next, Member(justSoaked, true), Member(justSoaked, false));
-        foreach (var left in new[] { true, false })
+        // Index 0 = clockwise (higher priority), Index 1 = counter-clockwise (lower priority)
+        for (var idx = 0; idx < 2; idx++)
         {
-            var passed = Member(oldHolder, left);
-            LeaveOnceTaken(blaster + CarryAfterBlaster, passed, BesideTower(next, left ? passedTowers.Left : passedTowers.Right, IdleOutset), settle, set + 1);
+            var cw = idx == 0;
+            TakeYourTether(blaster, Member(newHolder, idx), newHolder, blaster + CarryAfterBlaster, DropCardinalForDirection(next, cw), blaster + WalkOutAfterBlaster,
+                viaSouth: false, BlasterTimes[set + 1] - StopTakingBeforeBlaster);
+        }
 
-            WalkAround(blaster + LeaveForTowerAfterBlaster, Member(nextSoaker, left), SoakSpot(next, left), TowerTimes[set + 1] - SettleBeforeTower,
+        // For handovers, assign towers based on priority: higher priority = clockwise, lower = counter-clockwise
+        var passedTowers = PriorityTowers(next, Member(oldHolder, 0), Member(oldHolder, 1));
+        var soakedTowers = PriorityTowers(next, Member(justSoaked, 0), Member(justSoaked, 1));
+        for (var idx = 0; idx < 2; idx++)
+        {
+            var cw = idx == 0;
+            var passed = Member(oldHolder, idx);
+            var passedTowerCw = idx == 0; // higher priority passed = clockwise tower
+            LeaveOnceTaken(blaster + CarryAfterBlaster, passed, BesideTower(next, TowerCardinalForDirection(next, passedTowerCw), IdleOutset), settle, set + 1);
+
+            WalkAround(blaster + LeaveForTowerAfterBlaster, Member(nextSoaker, idx), SoakSpotForDirection(next, cw), TowerTimes[set + 1] - SettleBeforeTower,
                 mustArrive: true, set + 1);
 
             var soakedSpot = lastHandOver
-                ? BesideTower(next, left ? soakedTowers.Left : soakedTowers.Right, 0f)
-                : TakerWaitSpot(next, left);
-            WalkAround(blaster + LeaveTowerAfterBlaster, Member(justSoaked, left), soakedSpot, settle, mustArrive: false, set + 1);
+                ? BesideTower(next, TowerCardinalForDirection(next, cw), 0f)
+                : TakerWaitSpotForDirection(next, cw);
+            WalkAround(blaster + LeaveTowerAfterBlaster, Member(justSoaked, idx), soakedSpot, settle, mustArrive: false, set + 1);
         }
 
-        foreach (var left in new[] { true, false })
+        for (var idx = 0; idx < 2; idx++)
         {
-            var taker = Member(newHolder, left);
-            planned[taker] = holdSpots[taker] = HoldSpot(DropCardinal(next, left));
+            var cw = idx == 0;
+            var taker = Member(newHolder, idx);
+            planned[taker] = holdSpots[taker] = HoldSpot(DropCardinalForDirection(next, cw));
         }
     }
 
@@ -442,14 +457,23 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
     private void ClaimYourTower(int set)
         => At(TowerTimes[set] - ClaimBeforeTower, () =>
         {
-            foreach (var left in new[] { true, false })
+            // LPDU: within each tower set, higher priority = clockwise (Attack1), lower = counter-clockwise (Attack2)
+            var markers = LoopMarkers(-1, set + 1); // -1 = ignore tether assignment
+            var towerRoles = state.WithNumber(set + 1).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList();
+            
+            // Higher priority (index 0) = clockwise from waymark 4 = Attack1
+            // Lower priority (index 1) = counter-clockwise from waymark 4 = Attack2
+            var cwRole = towerRoles[0];  // Attack1 = clockwise
+            var ccwRole = towerRoles[1]; // Attack2 = counter-clockwise
+
+            foreach (var (role, isCw) in new[] { (cwRole, true), (ccwRole, false) })
             {
-                var soaker = Member(set + 1, left);
-                if (!Drives(soaker) || world.Party.Get(soaker) is not { } member || !member.IsAlive()) continue;
-                var tower = TowerSpot(state.Towers[set], TowerCardinal(state.Towers[set], left));
-                var mine = Vector2.Distance(Live(soaker), tower);
+                if (!Drives(role) || world.Party.Get(role) is not { } member || !member.IsAlive()) continue;
+                var towerCardinal = TowerCardinalForDirection(state.Towers[set], isCw);
+                var tower = TowerSpot(state.Towers[set], towerCardinal);
+                var mine = Vector2.Distance(Live(role), tower);
                 if (mine <= TowerRadius) continue;
-                MoveNow(soaker, SoakSpot(state.Towers[set], left), Precise, TowerTimes[set] - ClaimBeforeTower);
+                MoveNow(role, SoakSpotForDirection(state.Towers[set], isCw), Precise, TowerTimes[set] - ClaimBeforeTower);
             }
         });
 
@@ -465,9 +489,38 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
         return false;
     }
 
-    private PartyRole Member(int number, bool left) => state.WithNumber(number).First(role => inLeftGroup[role] == left);
+    private PartyRole Member(int number, int index) => state.WithNumber(number).OrderBy(LpduMarkerRank).ThenBy(role => (int)role).ToList()[index];
+
+    private static int TowerCardinalForDirection(LoopTowerSet towers, bool clockwise)
+    {
+        var c0 = towers.Cardinals[0];
+        var c1 = towers.Cardinals[1];
+        var dist0 = (c0 - 4 + 8) % 8;
+        var dist1 = (c1 - 4 + 8) % 8;
+        var cwCardinal = dist0 <= dist1 ? c0 : c1;
+        var ccwCardinal = dist0 <= dist1 ? c1 : c0;
+        return clockwise ? cwCardinal : ccwCardinal;
+    }
+
+    private static Vector2 SoakSpotForDirection(LoopTowerSet towers, bool clockwise)
+    {
+        var cardinal = TowerCardinalForDirection(towers, clockwise);
+        var tower = TowerSpot(towers, cardinal);
+        return tower + AwayFromNearestHolder(towers, tower) * SoakSideOffset;
+    }
 
     private static int TowerCardinal(LoopTowerSet towers, bool left) => left ? towers.Cardinals[1] : towers.Cardinals[0];
+
+    private static int DropCardinalForDirection(LoopTowerSet towers, bool clockwise)
+    {
+        var c0 = towers.FreeCardinals[0];
+        var c1 = towers.FreeCardinals[1];
+        var dist0 = (c0 - 4 + 8) % 8;
+        var dist1 = (c1 - 4 + 8) % 8;
+        var cwCardinal = dist0 <= dist1 ? c0 : c1;
+        var ccwCardinal = dist0 <= dist1 ? c1 : c0;
+        return clockwise ? cwCardinal : ccwCardinal;
+    }
 
     private static int DropCardinal(LoopTowerSet towers, bool left) => left ? towers.FreeCardinals[1] : towers.FreeCardinals[0];
 
@@ -498,6 +551,13 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
         return tower + AwayFromNearestHolder(towers, tower) * IdleSideOffset + Vector2.Normalize(tower) * outset;
     }
 
+    private static Vector2 TakerWaitSpotForDirection(LoopTowerSet towers, bool clockwise)
+    {
+        var holder = HoldSpot(DropCardinalForDirection(towers, clockwise));
+        var tower = towers.Cardinals.MinBy(cardinal => Vector2.Distance(TowerSpot(towers, cardinal), holder));
+        return BesideTower(towers, tower, 0f);
+    }
+
     private static Vector2 TakerWaitSpot(LoopTowerSet towers, bool left)
     {
         var holder = HoldSpot(DropCardinal(towers, left));
@@ -510,6 +570,14 @@ public sealed class TopP1ProgramLoopAiLpdu(bool automarkers) : IScenarioAi<TopP1
         var (a, b) = (towers.Cardinals[0], towers.Cardinals[1]);
         float Walk(PartyRole role, int cardinal) => Vector2.Distance(planned[role], TowerSpot(towers, cardinal));
         return Walk(left, a) + Walk(right, b) <= Walk(left, b) + Walk(right, a) ? (a, b) : (b, a);
+    }
+
+    // LPDU: assign towers based on priority - higher priority (idx 0) = clockwise, lower (idx 1) = counter-clockwise
+    private (int Cw, int Ccw) PriorityTowers(LoopTowerSet towers, PartyRole cwRole, PartyRole ccwRole)
+    {
+        var cwCardinal = TowerCardinalForDirection(towers, true);
+        var ccwCardinal = TowerCardinalForDirection(towers, false);
+        return (cwCardinal, ccwCardinal);
     }
 
     private bool Drives(PartyRole role) => world.Party.Get(role) is { } member && world.Party.IsBotDriven(member);
