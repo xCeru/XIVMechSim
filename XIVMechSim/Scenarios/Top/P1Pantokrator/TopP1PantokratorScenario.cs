@@ -20,7 +20,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 {
     public string Name => "Pantokrator";
     public IPhase Phase => TopZone.P1;
-    public float BgmSecondsAtStart => 63.74f;
+    public float BgmSecondsAtStart => 0f;
     public bool SupportsMultiplayer => true;
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopP1PantokratorAi()];
@@ -48,11 +48,41 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
             ((IScenarioAi<TopP1PantokratorState>)AiStrats[idx]).Run(state, world);
 
         // ============================================================
-        // Pantokrator P1 Timeline (from ACT log analysis)
+        // Pantokrator P1 Timeline - REBASED FOR PRACTICE MODE
+        // All times relative to Pantokrator cast start at t=2.0s
+        // Original ACT times: Pantokrator cast at 63.74s
+        // Offsets = original_time - 63.74 + 2.0
         // ============================================================
         
-        // Spawn Pantokrator Omega at center (same entity as beetle, just transformed)
+        const float CastStart = 2.0f;           // Pantokrator cast begins
+        const float CastEnd = CastStart + 4.7f; // 6.7s - cast ends, debuffs applied
+        const float FormChange = 8.0f;          // 68.88 - 63.74 + 2.0 = 7.14 → ~8.0s
+        
+        // Flame Thrower sequence (offsets from cast start: 7.11, 9.13, 11.15)
+        const float Flame1 = CastStart + 7.11f;  // 9.11s
+        const float Flame2 = CastStart + 9.13f;  // 11.13s
+        const float Flame3 = CastStart + 11.15f; // 13.15s
+        
+        // Ballistic Impact (offsets: 18.32, 22.64, 32.64)
+        const float Ballistic1 = CastStart + 18.32f; // 20.32s
+        const float Ballistic2 = CastStart + 22.64f; // 24.64s
+        const float Ballistic3 = CastStart + 32.64f; // 34.64s
+        
+        // Flame Thrower Rot #3 (offset: 27.15)
+        const float FlameRot3 = CastStart + 27.15f;  // 29.15s
+        
+        // Diffuse Wave Cannon (offset: 43.85)
+        const float Diffuse1 = CastStart + 43.85f;   // 45.85s
+        const float Diffuse2 = Diffuse1 + 4.0f;      // 49.85s
+        const float Diffuse3 = Diffuse2 + 4.0f;      // 53.85s
+        const float Diffuse4 = Diffuse3 + 4.0f;      // 57.85s
+        
+        // Enrage (offset: 58.69)
+        const float Enrage = CastStart + 58.69f;     // 60.69s
+
+        // Spawn Pantokrator Omega + helpers immediately
         world.Events.Add(0.1f, () => {
+            // Spawn boss
             omega = world.SpawnEnemy(new EnemySpawnConfig(
                 BNpcBaseId: BNpcBaseId.OmegaBeetle,
                 NameId: BNpcNameId.OmegaBeetle,
@@ -61,78 +91,68 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
                 EnemyList: EnemyListMode.Always,
                 Placement: new Placement(Vector3.Zero, 0f)
             ));
-            // Set to Pantokrator form (model state)
+            // Set to Pantokrator form immediately
             if (omega != null) omega.SetModelState(4);
-        });
 
-        // Spawn 6 helper NPCs at ~28s (they appear around the arena center at same position initially)
-        world.Events.Add(28f, SpawnHelpers);
-
-        // Pantokrator main cast - 4.7s cast, facing South
-        world.Events.Add(63.74f, () => omega?.Cast(ActionId.Pantokrator, animationLock: 4.7f));
-
-        // Pantokrator resolves - apply all debuffs based on In Line assignment
-        world.Events.Add(68.71f, ApplyPantokratorDebuffs);
-
-        // Weapon form change visual
-        world.Events.Add(68.88f, () => {
-            if (omega != null) {
-                omega.SetModelState(4); // form swap
+            // Spawn 6 helper NPCs
+            var spawnPos = new Vector3(0f, 0f, 0f); // Arena center
+            for (int i = 0; i < 6; i++)
+            {
+                helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
+                    BNpcBaseId: BNpcBaseId.Helper,
+                    Level: 1,
+                    EnemyList: EnemyListMode.Never,
+                    Visibility: SpawnVisibility.InvisibleHelper,
+                    Placement: new Placement(spawnPos, GetHelperHeading(i))
+                ));
             }
         });
 
-        // Flame Thrower sequence - first pair (7B0D) at 70.85s
-        world.Events.Add(70.85f, () => {
+        // Pantokrator main cast - 4.7s cast
+        world.Events.Add(CastStart, () => omega?.Cast(ActionId.Pantokrator, animationLock: 4.7f));
+
+        // Pantokrator resolves - apply all debuffs based on In Line assignment
+        world.Events.Add(CastEnd, ApplyPantokratorDebuffs);
+
+        // Weapon form change visual (already in Pantokrator form, but keep for effect timing)
+        world.Events.Add(FormChange, () => {
+            if (omega != null) omega.SetModelState(4);
+        });
+
+        // Flame Thrower sequence - first pair (7B0D)
+        world.Events.Add(Flame1, () => {
             helpers[0]?.Cast(ActionId.FlameThrower, animationLock: 3.7f); // Helper 1 - South
             helpers[1]?.Cast(ActionId.FlameThrower, animationLock: 3.7f); // Helper 2 - South
         });
 
-        // Flame Thrower rotating sequence - second pair (7E70) at 72.87s
-        world.Events.Add(72.87f, () => {
+        // Flame Thrower rotating sequence - second pair (7E70)
+        world.Events.Add(Flame2, () => {
             helpers[2]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 3 - NE (28.3°)
             helpers[3]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 4 - NW (-151.7°)
         });
 
-        // Flame Thrower rotating - third pair at 74.89s
-        world.Events.Add(74.89f, () => {
+        // Flame Thrower rotating - third pair
+        world.Events.Add(Flame3, () => {
             helpers[4]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 5 - E (58.3°)
             helpers[5]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 6 - W (-121.7°)
         });
 
-        // Ballistic Impact sequence from helper 1 (index 0) - use CastFromHelper for positioned casts
-        world.Events.Add(82.06f, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-4.07f, 0, 11.50f), 0f))); // NE
-        world.Events.Add(86.38f, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(7.96f, 0, 8.42f), 0f)));   // SE
-        world.Events.Add(96.38f, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-3.70f, 0, -11.97f), 0f))); // South
+        // Ballistic Impact sequence from helper 1 (index 0)
+        world.Events.Add(Ballistic1, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-4.07f, 0, 11.50f), 0f))); // NE
+        world.Events.Add(Ballistic2, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(7.96f, 0, 8.42f), 0f)));   // SE
+        world.Events.Add(Ballistic3, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-3.70f, 0, -11.97f), 0f))); // South
 
-        // Flame Thrower Rot #3 from helper 1 at 90.89s
-        world.Events.Add(90.89f, () => helpers[0]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f)); // SW (-61.7°)
+        // Flame Thrower Rot #3 from helper 1
+        world.Events.Add(FlameRot3, () => helpers[0]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f)); // SW (-61.7°)
 
-        // Diffuse Wave Cannon Kyrios (repeated) at 107.59s - schedule repeated casts
-        world.Events.Add(107.59f, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(111.59f, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(115.59f, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(119.59f, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
+        // Diffuse Wave Cannon Kyrios (repeated every 4s)
+        world.Events.Add(Diffuse1, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
+        world.Events.Add(Diffuse2, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
+        world.Events.Add(Diffuse3, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
+        world.Events.Add(Diffuse4, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
 
-        // Enrage - Atomic Ray at 122.43s
-        world.Events.Add(122.43f, () => omega?.Cast(ActionId.AtomicRay, animationLock: 4.7f));
-    }
-
-    private void SpawnHelpers()
-    {
-        // All 6 helpers spawn at the same position initially - center of arena
-        // They're invisible helpers (OmegaHelper BNpcBaseId)
-        var spawnPos = new Vector3(0f, 0f, 0f); // Arena center
-        
-        for (int i = 0; i < 6; i++)
-        {
-            helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
-                BNpcBaseId: BNpcBaseId.Helper,
-                Level: 1,
-                EnemyList: EnemyListMode.Never,
-                Visibility: SpawnVisibility.InvisibleHelper,
-                Placement: new Placement(spawnPos, GetHelperHeading(i))
-            ));
-        }
+        // Enrage - Atomic Ray
+        world.Events.Add(Enrage, () => omega?.Cast(ActionId.AtomicRay, animationLock: 4.7f));
     }
 
     private float GetHelperHeading(int index)
