@@ -51,17 +51,18 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         // Pantokrator P1 Timeline (from ACT log analysis)
         // ============================================================
         
-        // Spawn Pantokrator Omega at center
+        // Spawn Pantokrator Omega at center (same entity as beetle, just transformed)
         world.Events.Add(0.1f, () => {
             omega = world.SpawnEnemy(new EnemySpawnConfig(
-                BNpcBaseId: BNpcBaseId.OmegaP1Pantokrator,
-                NameId: BNpcNameId.OmegaP1Pantokrator,
+                BNpcBaseId: BNpcBaseId.OmegaBeetle,
+                NameId: BNpcNameId.OmegaBeetle,
                 Level: Level,
                 Targetable: true,
                 EnemyList: EnemyListMode.Always,
-                Placement: new Placement(Vector3.Zero, 0f),
-                LayoutId: BNpcLayoutId.OmegaP1Pantokrator
+                Placement: new Placement(Vector3.Zero, 0f)
             ));
+            // Set to Pantokrator form (model state)
+            if (omega != null) omega.SetModelState(4);
         });
 
         // Spawn 6 helper NPCs at ~28s (they appear around the arena center at same position initially)
@@ -118,7 +119,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 
     private void SpawnHelpers()
     {
-        // All 6 helpers spawn at the same position initially (99.82, 100.30) - center of arena
+        // All 6 helpers spawn at the same position initially - center of arena
         // They're invisible helpers (OmegaHelper BNpcBaseId)
         var spawnPos = new Vector3(0f, 0f, 0f); // Arena center
         
@@ -126,7 +127,6 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         {
             helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
                 BNpcBaseId: BNpcBaseId.Helper,
-                NameId: BNpcNameId.Helper,
                 Level: 1,
                 EnemyList: EnemyListMode.Never,
                 Visibility: SpawnVisibility.InvisibleHelper,
