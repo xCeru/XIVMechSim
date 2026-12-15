@@ -18,6 +18,41 @@ namespace XIVMechSim.Scenarios.Top.P1Pantokrator;
 
 public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 {
+    private static readonly Placement BossPlacement =
+        new(new Vector3(-0.191f, 0f, -0.298f), 0.030f);
+
+    // Flame Thrower cast starts (from ACT log, re-anchored to t=0 at Pantokrator cast start)
+    // Step 0 uses FlameThrower_7B0D (31501), steps 1-13 use FlameThrower (32368)
+    private static readonly float[] FlameThrowerStarts =
+    [
+        7.11f, 9.13f, 11.14f, 13.15f, 15.12f, 17.14f, 19.15f,
+        21.12f, 23.13f, 25.14f, 27.15f, 29.16f, 31.12f, 33.13f,
+    ];
+
+    // Ballistic Impact cast starts (10 waves)
+    private static readonly float[] BallisticImpactStarts =
+    [
+        14.63f, 16.65f, 18.66f, 20.67f, 22.64f,
+        24.65f, 26.66f, 28.67f, 30.63f, 32.64f,
+    ];
+
+    // Diffuse Wave Cannon volleys (each has two cones)
+    private static readonly (float First, float Second)[] DiffuseVolleys =
+    [
+        (43.85f, 43.85f),
+        (45.90f, 45.95f),
+        (48.01f, 48.01f),
+        (50.06f, 50.11f),
+        (52.17f, 52.17f),
+    ];
+
+    private SimWorld world = null!;
+    private SimParty party = null!;
+    private SimEnemy? boss;
+
+    private SimCharacter[]? diffuseTargets;
+    private List<SimCharacter>? waveCannonOrder;
+
     public string Name => "Pantokrator";
     public IPhase Phase => TopZone.P1;
     public float BgmSecondsAtStart => 0f;
@@ -34,242 +69,293 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 
     private readonly TopP1PantokratorSettingsWindow settingsWindow = new();
 
-    private SimWorld world = null!;
-    private TopP1PantokratorState state = null!;
-    private SimEnemy? omega;
-    private readonly SimEnemy?[] helpers = new SimEnemy[6]; // 6 helpers total
-    private readonly List<SimEventObject?> towers = [];
+    // Debuff groups matching the ACT log assignments
+    private sealed record DebuffGroup(
+        int SlotA,
+        int SlotB,
+        ushort LineStatus,
+        ushort MissileStatus,
+        int MissileSeconds,
+        ushort CannonStatus,
+        int CannonSeconds,
+        float ApplyAt);
+
+    private static readonly DebuffGroup[] DebuffGroups =
+    [
+        // First pair (slots 0,1): FirstInLine, 12s missile, 24s cannon
+        new(0, 1, StatusId.FirstInLine, StatusId.GuidedMissileKyrios12s, 12,
+            StatusId.CondensedWaveCannonKyrios24s, 24, 4.97f),
+
+        // Second pair (slots 2,3): SecondInLine, 18s missile, 30s cannon
+        new(2, 3, StatusId.SecondInLine, StatusId.GuidedMissileKyrios18s, 18,
+            StatusId.CondensedWaveCannonKyrios30s, 30, 4.97f),
+
+        // Third pair (slots 4,5): ThirdInLine, 24s missile, 12s cannon
+        new(4, 5, StatusId.ThirdInLine, StatusId.GuidedMissileKyrios24s, 24,
+            StatusId.CondensedWaveCannonKyrios12s, 12, 4.97f),
+
+        // Fourth pair (slots 6,7): FourthInLine, 30s missile, 18s cannon
+        new(6, 7, StatusId.FourthInLine, StatusId.GuidedMissileKyrios30s, 30,
+            StatusId.CondensedWaveCannonKyrios18s, 18, 5.01f),
+    ];
+
+    // Kyrios waves: debuff expiry triggers clears, then ActionEffect fires ~0.08s later
+    private sealed record KyriosWave(
+        float ExpiryAt,
+        float CastAt,
+        int MissileGroup,
+        int CannonGroup);
+
+    private static readonly KyriosWave[] KyriosWaves =
+    [
+        new(17.01f, 17.09f, MissileGroup: 0, CannonGroup: 2),
+        new(22.99f, 23.08f, MissileGroup: 1, CannonGroup: 3),
+        new(28.98f, 29.07f, MissileGroup: 2, CannonGroup: 0),
+        new(35.01f, 35.10f, MissileGroup: 3, CannonGroup: 1),
+    ];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
-        state = new TopP1PantokratorState(world.Rng, settingsWindow.Overrides);
-        if (selectedAi is { } idx && idx < AiStrats.Count)
-            ((IScenarioAi<TopP1PantokratorState>)AiStrats[idx]).Run(state, world);
+        party = worldParam.Party;
 
-        // ============================================================
-        // Pantokrator P1 Timeline - REBASED FOR PRACTICE MODE
-        // All times relative to Pantokrator cast start at t=2.0s
-        // Original ACT times: Pantokrator cast at 63.74s
-        // Offsets = original_time - 63.74 + 2.0
-        // ============================================================
-        
-        const float CastStart = 2.0f;           // Pantokrator cast begins
-        const float CastEnd = CastStart + 4.7f; // 6.7s - cast ends, debuffs applied
-        const float FormChange = 8.0f;          // 68.88 - 63.74 + 2.0 = 7.14 → ~8.0s
-        
-        // Flame Thrower sequence (offsets from cast start: 7.11, 9.13, 11.15)
-        const float Flame1 = CastStart + 7.11f;  // 9.11s
-        const float Flame2 = CastStart + 9.13f;  // 11.13s
-        const float Flame3 = CastStart + 11.15f; // 13.15s
-        
-        // Ballistic Impact (offsets: 18.32, 22.64, 32.64)
-        const float Ballistic1 = CastStart + 18.32f; // 20.32s
-        const float Ballistic2 = CastStart + 22.64f; // 24.64s
-        const float Ballistic3 = CastStart + 32.64f; // 34.64s
-        
-        // Flame Thrower Rot #3 (offset: 27.15)
-        const float FlameRot3 = CastStart + 27.15f;  // 29.15s
-        
-        // Diffuse Wave Cannon (offset: 43.85)
-        const float Diffuse1 = CastStart + 43.85f;   // 45.85s
-        const float Diffuse2 = Diffuse1 + 4.0f;      // 49.85s
-        const float Diffuse3 = Diffuse2 + 4.0f;      // 53.85s
-        const float Diffuse4 = Diffuse3 + 4.0f;      // 57.85s
-        
-        // Enrage (offset: 58.69)
-        const float Enrage = CastStart + 58.69f;     // 60.69s
+        // Spawn Pantokrator boss at exact position from ACT log
+        boss = world.SpawnEnemy(new EnemySpawnConfig(
+            BNpcBaseId: BNpcBaseId.OmegaBeetle, // 15708 - same as OmegaP1
+            NameId: BNpcNameId.OmegaBeetle,
+            Level: Level,
+            Targetable: true,
+            EnemyList: EnemyListMode.Always,
+            Visibility: SpawnVisibility.Visible,
+            Placement: BossPlacement));
 
-        // Spawn Pantokrator Omega + helpers immediately
-        world.Events.Add(0.1f, () => {
-            // Spawn boss
-            omega = world.SpawnEnemy(new EnemySpawnConfig(
-                BNpcBaseId: BNpcBaseId.OmegaBeetle,
-                NameId: BNpcNameId.OmegaBeetle,
-                Level: Level,
-                Targetable: true,
-                EnemyList: EnemyListMode.Always,
-                Placement: new Placement(Vector3.Zero, 0f)
-            ));
-            // Set to Pantokrator form immediately
-            if (omega != null) omega.SetModelState(4);
+        // Timeline anchor: Pantokrator cast starts at t=0
+        world.Events.Add(0f, () => boss?.Cast(ActionId.Pantokrator, animationLock: 2.1f));
 
-            // Spawn 6 helper NPCs
-            var spawnPos = new Vector3(0f, 0f, 0f); // Arena center
-            for (int i = 0; i < 6; i++)
-            {
-                helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
-                    BNpcBaseId: BNpcBaseId.Helper,
-                    Level: 1,
-                    EnemyList: EnemyListMode.Never,
-                    Visibility: SpawnVisibility.InvisibleHelper,
-                    Placement: new Placement(spawnPos, GetHelperHeading(i))
-                ));
-            }
-        });
+        ScheduleDebuffs();
+        ScheduleFlameThrowers();
+        ScheduleBallisticImpacts();
+        ScheduleKyriosWaves();
+        ScheduleLateCannons();
 
-        // Pantokrator main cast - 4.7s cast
-        world.Events.Add(CastStart, () => omega?.Cast(ActionId.Pantokrator, animationLock: 4.7f));
+        // Enrage: Atomic Ray
+        world.Events.Add(58.69f, () => boss?.Cast(ActionId.AtomicRay, animationLock: 3.1f));
 
-        // Pantokrator resolves - apply all debuffs based on In Line assignment
-        world.Events.Add(CastEnd, ApplyPantokratorDebuffs);
-
-        // Weapon form change visual (already in Pantokrator form, but keep for effect timing)
-        world.Events.Add(FormChange, () => {
-            if (omega != null) omega.SetModelState(4);
-        });
-
-        // Flame Thrower sequence - first pair (7B0D)
-        world.Events.Add(Flame1, () => {
-            helpers[0]?.Cast(ActionId.FlameThrower, animationLock: 3.7f); // Helper 1 - South
-            helpers[1]?.Cast(ActionId.FlameThrower, animationLock: 3.7f); // Helper 2 - South
-        });
-
-        // Flame Thrower rotating sequence - second pair (7E70)
-        world.Events.Add(Flame2, () => {
-            helpers[2]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 3 - NE (28.3°)
-            helpers[3]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 4 - NW (-151.7°)
-        });
-
-        // Flame Thrower rotating - third pair
-        world.Events.Add(Flame3, () => {
-            helpers[4]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 5 - E (58.3°)
-            helpers[5]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f); // Helper 6 - W (-121.7°)
-        });
-
-        // Ballistic Impact sequence from helper 1 (index 0)
-        world.Events.Add(Ballistic1, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-4.07f, 0, 11.50f), 0f))); // NE
-        world.Events.Add(Ballistic2, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(7.96f, 0, 8.42f), 0f)));   // SE
-        world.Events.Add(Ballistic3, () => helpers[0]?.CastFromHelper(ActionId.BallisticImpact, at: new Placement(new Vector3(-3.70f, 0, -11.97f), 0f))); // South
-
-        // Flame Thrower Rot #3 from helper 1
-        world.Events.Add(FlameRot3, () => helpers[0]?.Cast(ActionId.FlameThrowerRot, animationLock: 3.7f)); // SW (-61.7°)
-
-        // Diffuse Wave Cannon Kyrios (repeated every 4s)
-        world.Events.Add(Diffuse1, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(Diffuse2, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(Diffuse3, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-        world.Events.Add(Diffuse4, () => helpers[0]?.Cast(ActionId.DiffuseWaveCannonKyrios, animationLock: 3.7f));
-
-        // Enrage - Atomic Ray
-        world.Events.Add(Enrage, () => omega?.Cast(ActionId.AtomicRay, animationLock: 4.7f));
+        // FadeOut despawns 1.3s later, matching logged 68.98 removal
+        world.Events.Add(67.68f, () => boss?.FadeOut());
     }
 
-    private float GetHelperHeading(int index)
+    private void ScheduleDebuffs()
     {
-        // Headings from ACT log (in radians)
-        return index switch
+        foreach (var group in DebuffGroups)
         {
-            0 => -1.7f * MathF.PI / 180f,    // Helper 1: South (-1.7°)
-            1 => 178.3f * MathF.PI / 180f,   // Helper 2: South (178.3°)
-            2 => 28.3f * MathF.PI / 180f,    // Helper 3: NE (28.3°)
-            3 => -151.7f * MathF.PI / 180f,  // Helper 4: NW (-151.7°)
-            4 => 58.3f * MathF.PI / 180f,    // Helper 5 - E (58.3°)
-            5 => -121.7f * MathF.PI / 180f,  // Helper 6 - W (-121.7°)
-            _ => 0f
-        };
-    }
-
-    private void ApplyPantokratorDebuffs()
-    {
-        // Apply debuffs based on In Line assignment (1-4, two players each)
-        var inLineGroups = new Dictionary<int, List<PartyRole>>();
-        foreach (var role in Enum.GetValues<PartyRole>())
-        {
-            if (world.Party.Get(role) is { } member && member.IsAlive())
+            world.Events.Add(group.ApplyAt, () =>
             {
-                var num = state.GetInLineNumber(role);
-                if (!inLineGroups.ContainsKey(num)) inLineGroups[num] = new List<PartyRole>();
-                inLineGroups[num].Add(role);
-            }
-        }
-
-        foreach (var kvp in inLineGroups)
-        {
-            var inLineNum = kvp.Key;
-            var roles = kvp.Value;
-            
-            foreach (var role in roles)
-            {
-                if (world.Party.Get(role) is { } member && member.IsAlive())
+                foreach (var slot in Slots(group))
                 {
-                    // Apply In Line debuff
-                    var inLineDebuff = GetInLineDebuff(inLineNum);
-                    if (inLineDebuff != 0)
-                        member.AddStatus(inLineDebuff, 120f); // Long duration
+                    if (Living(slot) is not { } member) continue;
 
-                    // Apply Guided Missile Kyrios timer
-                    var missileDebuff = GetMissileDebuff(inLineNum);
-                    if (missileDebuff != 0)
-                        member.AddStatus(missileDebuff, GetMissileDuration(inLineNum));
-
-                    // Apply Condensed Wave Cannon Kyrios timer
-                    var cannonDebuff = GetCannonDebuff(inLineNum);
-                    if (cannonDebuff != 0)
-                        member.AddStatus(cannonDebuff, GetCannonDuration(inLineNum));
+                    member.AddStatus(group.LineStatus, 9999f);
+                    member.AddStatus(group.MissileStatus, group.MissileSeconds);
+                    member.AddStatus(group.CannonStatus, group.CannonSeconds);
                 }
-            }
+            });
         }
     }
 
-    private ushort GetInLineDebuff(int inLine)
+    private void ScheduleFlameThrowers()
     {
-        return inLine switch
+        for (var i = 0; i < FlameThrowerStarts.Length; i++)
         {
-            1 => StatusId.PantokratorInLine1,
-            2 => StatusId.PantokratorInLine2,
-            3 => StatusId.PantokratorInLine3,
-            4 => StatusId.PantokratorInLine4,
-            _ => 0
-        };
+            var step = i;
+            var start = FlameThrowerStarts[i];
+
+            world.Events.Add(start, () =>
+            {
+                var action = step == 0
+                    ? ActionId.FlameThrower_7B0D  // 31501 - first cast
+                    : ActionId.FlameThrower;      // 32368 - rotating casts
+
+                // Log heading begins at 3.11 and advances +30° per pair.
+                // native = π - logHeading, hence the negative step here.
+                var rotation = MathF.PI - 3.11f - step * MathF.PI / 6f;
+
+                // First cone
+                boss?.CastFromHelper(
+                    action,
+                    at: BossPlacement with { Rotation = rotation });
+
+                // Second cone is exactly opposite the first
+                boss?.CastFromHelper(
+                    action,
+                    at: BossPlacement with { Rotation = rotation + MathF.PI });
+            });
+        }
     }
 
-    private ushort GetMissileDebuff(int inLine)
+    private void ScheduleBallisticImpacts()
     {
-        return inLine switch
+        foreach (var start in BallisticImpactStarts)
         {
-            1 => StatusId.GuidedMissileKyrios12s,  // First in Line - 12s
-            2 => StatusId.GuidedMissileKyrios18s,  // Second in Line - 18s
-            3 => StatusId.GuidedMissileKyrios24s,  // Third in Line - 24s
-            4 => StatusId.GuidedMissileKyrios30s,  // Fourth in Line - 30s
-            _ => 0
-        };
+            world.Events.Add(start, () =>
+            {
+                // Circle at each living member's position at cast start
+                foreach (var member in LivingMembers().ToList())
+                {
+                    // Pass a Vector3 location, not the character
+                    boss?.CastFromHelper(
+                        ActionId.BallisticImpact,
+                        member.Position,
+                        at: BossPlacement);
+                }
+            });
+        }
     }
 
-    private float GetMissileDuration(int inLine)
+    private void ScheduleKyriosWaves()
     {
-        return inLine switch
+        foreach (var wave in KyriosWaves)
         {
-            1 => 12f,
-            2 => 18f,
-            3 => 24f,
-            4 => 30f,
-            _ => 0f
-        };
+            // Debuff expiry clears the statuses
+            world.Events.Add(wave.ExpiryAt, () => ClearKyriosDebuffs(wave));
+
+            // Actual helper ActionEffects trail the expiry by ~0.08s
+            world.Events.Add(wave.CastAt, () => FireKyriosWave(wave));
+        }
     }
 
-    private ushort GetCannonDebuff(int inLine)
+    private void ClearKyriosDebuffs(KyriosWave wave)
     {
-        return inLine switch
+        var missileGroup = DebuffGroups[wave.MissileGroup];
+        foreach (var slot in Slots(missileGroup))
         {
-            1 => StatusId.CondensedWaveCannonKyrios24s,  // First in Line - 24s
-            2 => StatusId.CondensedWaveCannonKyrios30s,  // Second in Line - 30s
-            3 => StatusId.CondensedWaveCannonKyrios12s,  // Third in Line - 12s
-            4 => StatusId.CondensedWaveCannonKyrios18s,  // Fourth in Line - 18s
-            _ => 0
-        };
+            RemoveStatus(slot, missileGroup.MissileStatus);
+            RemoveStatus(slot, missileGroup.LineStatus);
+        }
+
+        var cannonGroup = DebuffGroups[wave.CannonGroup];
+        foreach (var slot in Slots(cannonGroup))
+            RemoveStatus(slot, cannonGroup.CannonStatus);
     }
 
-    private float GetCannonDuration(int inLine)
+    private void FireKyriosWave(KyriosWave wave)
     {
-        return inLine switch
+        // Guided Missile: circle centered on the missile holder
+        foreach (var slot in Slots(DebuffGroups[wave.MissileGroup]))
         {
-            1 => 24f,
-            2 => 30f,
-            3 => 12f,
-            4 => 18f,
-            _ => 0f
+            if (Living(slot) is not { } target) continue;
+
+            boss?.CastFromHelper(
+                ActionId.GuidedMissileKyrios,
+                target,
+                at: target.Placement());
+        }
+
+        // Condensed Wave Cannon: 50y x 6y stack line from boss through cannon holder
+        foreach (var slot in Slots(DebuffGroups[wave.CannonGroup]))
+        {
+            if (Living(slot) is not { } target) continue;
+
+            boss?.CastFromHelper(
+                ActionId.CondensedWaveCannonKyrios,
+                target,
+                at: BossPlacement);
+        }
+    }
+
+    private void ScheduleLateCannons()
+    {
+        // First three Wave Cannon helpers at 43.85
+        world.Events.Add(43.85f, () => FireWaveCannon(0));
+
+        // Diffuse Wave Cannon volleys (each volley = two cones)
+        foreach (var volley in DiffuseVolleys)
+        {
+            world.Events.Add(volley.First, () => FireDiffuse(0));
+            world.Events.Add(volley.Second, () => FireDiffuse(1));
+        }
+
+        // Remaining three Wave Cannons at 52.88
+        world.Events.Add(52.88f, () => FireWaveCannon(1));
+    }
+
+    private void FireDiffuse(int index)
+    {
+        var origin = boss?.Position ?? BossPlacement.Position;
+
+        // Select once on first volley, retain pair throughout sequence
+        var targets = diffuseTargets ??=
+            party.Find.FarestN(origin, 2).ToArray();
+
+        if (boss is null || index >= targets.Length) return;
+
+        boss.CastFromHelper(
+            ActionId.DiffuseWaveCannonKyrios,
+            targets[index],
+            at: BossPlacement);
+    }
+
+    private void FireWaveCannon(int groupIndex)
+    {
+        var order = waveCannonOrder;
+
+        if (order is null)
+        {
+            order = LivingMembers()
+                .Where(member => !IsTank(member))
+                .ToList();
+
+            Shuffle(order);
+            waveCannonOrder = order;
+        }
+
+        // groupIndex 0 = first three non-tanks; groupIndex 1 = remaining three
+        foreach (var target in order.Skip(groupIndex * 3).Take(3))
+        {
+            boss?.CastFromHelper(
+                ActionId.WaveCannonKyrios,
+                target,
+                at: BossPlacement);
+        }
+    }
+
+    private void Shuffle(List<SimCharacter> order)
+    {
+        for (var i = order.Count - 1; i > 0; i--)
+        {
+            var j = world.Rng.Next(i + 1);
+            (order[i], order[j]) = (order[j], order[i]);
+        }
+    }
+
+    private static bool IsTank(SimCharacter member) =>
+        member is ISimPartyMember
+        {
+            Role: PartyRole.MainTank or PartyRole.OffTank
         };
+
+    private SimCharacter? Living(int slot) =>
+        party.Get(slot) is { } member && member.IsAlive()
+            ? member
+            : null;
+
+    private IEnumerable<SimCharacter> LivingMembers()
+    {
+        for (var slot = 0; slot < 8; slot++)
+            if (Living(slot) is { } member)
+                yield return member;
+    }
+
+    private void RemoveStatus(int slot, ushort statusId)
+    {
+        if (party.Get(slot) is { } member)
+            member.RemoveStatus(statusId);
+    }
+
+    private static IEnumerable<int> Slots(DebuffGroup group)
+    {
+        yield return group.SlotA;
+        yield return group.SlotB;
     }
 
     public MpMessage? BuildReplayStateMessage()

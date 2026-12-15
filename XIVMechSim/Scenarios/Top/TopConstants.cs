@@ -364,7 +364,7 @@ public static class TopConstants
         public const uint MagicNumber = 31670;                      // 0x7BB6
 
         // Pantokrator P1
-        public const uint Pantokrator = 31507;                  // 0x7B0B — main cast
+        public const uint Pantokrator = 31499;                  // 0x7B0B — main cast
         public const uint FlameThrowerRot = 32368;              // 0x7E70 (alias for FlameThrower)
         public const uint AtomicRay = 31480;                    // 0x7AF8 — enrage
     }
@@ -440,10 +440,10 @@ public static class TopConstants
         public const ushort PantokratorInLine4 = 3451;  // 0xD7B — Fourth in Line (same as FourthInLine)
 
         // Guided Missile Kyrios timers (applied with In Line, expire at different times)
-        public const ushort GuidedMissileKyrios12s = 3495;  // 0xDA7 — 12s timer (First in Line)
-        public const ushort GuidedMissileKyrios18s = 3496;  // 0xDA8 — 18s timer (Second in Line)
-        public const ushort GuidedMissileKyrios24s = 3497;  // 0xDA9 — 24s timer (Third in Line)
-        public const ushort GuidedMissileKyrios30s = 3498;  // 0xDAA — 30s timer (Fourth in Line)
+        public const ushort GuidedMissileKyrios12s = 3424;  // 0xD60 — 12s timer (First in Line)
+        public const ushort GuidedMissileKyrios18s = 3495;  // 0xDA7 — 18s timer (Second in Line)
+        public const ushort GuidedMissileKyrios24s = 3496;  // 0xDA8 — 24s timer (Third in Line)
+        public const ushort GuidedMissileKyrios30s = 3497;  // 0xDA9 — 30s timer (Fourth in Line)
 
         // Condensed Wave Cannon Kyrios timers
         public const ushort CondensedWaveCannonKyrios12s = 3507;  // 0xDB3 — 12s timer (Third in Line)
