@@ -161,6 +161,102 @@ public static class TopActions
         DeathExplanation = "tower unfilled",
     };
 
+    // -- P1 Pantokrator --
+    public static readonly EnemyAction Pantokrator = new(ActionId.Pantokrator)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+    };
+
+    public static readonly EnemyAction AtomicRay = new(ActionId.AtomicRay)
+    {
+        Cast = new() { AnimationLock = 3.1f },
+        Timing = new() { DamageDelay = 0.3f },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "Atomic Ray enrage",
+    };
+
+    public static readonly EnemyAction BallisticImpact = new(ActionId.BallisticImpact)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Timing = new() { DamageDelay = 0.3f },
+        Effects =
+        [
+            Damage(MagicVulns),
+            ApplyStatus(StatusId.DamageDown, 180f),
+        ],
+    };
+
+    public static readonly EnemyAction FlameThrower_7B0D = P1FlameThrower(ActionId.FlameThrower_7B0D);
+
+    public static readonly EnemyAction P1FlameThrowerRot = P1FlameThrower(ActionId.FlameThrower);
+
+    private static EnemyAction P1FlameThrower(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+
+        // Half-angle: 30°, producing the full 60° cone.
+        Area = new() { Size = MathF.PI / 6f },
+
+        Timing = new() { DamageDelay = 0.3f },
+        Effects =
+        [
+            Damage(MagicVulns),
+            ApplyStatus(StatusId.DamageDown, 180f),
+        ],
+    };
+
+    public static readonly EnemyAction GuidedMissileKyrios =
+        new(ActionId.GuidedMissileKyrios)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects =
+        [
+            Damage(MagicVulns),
+            ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f),
+        ],
+    };
+
+    public static readonly EnemyAction CondensedWaveCannonKyrios =
+        new(ActionId.CondensedWaveCannonKyrios)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects =
+        [
+            // Sheet supplies the 50y x 6y rectangle.
+            Damage(MagicVulns, split: Stack(3)),
+            ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f),
+        ],
+        DeathExplanation = "Condensed Wave Cannon Kyrios was not shared by three players",
+    };
+
+    public static readonly EnemyAction DiffuseWaveCannonKyrios =
+        new(ActionId.DiffuseWaveCannonKyrios)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+
+        // Half-angle: 60°, producing the full 120° cone.
+        Area = new() { Size = MathF.PI / 3f },
+
+        Effects =
+        [
+            Damage(MagicVulns, TankBuster),
+            ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f),
+        ],
+        DeathExplanation = "hit by Diffuse Wave Cannon Kyrios",
+    };
+
+    public static readonly EnemyAction WaveCannonKyrios =
+        new(ActionId.WaveCannonKyrios)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects =
+        [
+            // Sheet supplies the 50y x 6y rectangle.
+            Damage(MagicVulns),
+            ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f),
+        ],
+    };
+
     // -- Hyper Pulse --
     public static readonly EnemyAction HyperPulseSigma = new(ActionId.HyperPulseSigma)
     {

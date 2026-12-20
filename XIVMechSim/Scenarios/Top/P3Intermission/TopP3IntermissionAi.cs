@@ -13,14 +13,15 @@ namespace XIVMechSim.Scenarios.Top.P3Intermission;
 
 public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3IntermissionState>
 {
-    public string Name => automarkers ? "NA (automarkers)" : "NA";
+    public string Name => automarkers ? "LPDU (automarkers)" : "LPDU";
 
     private const float MovePrompt = 0.3f;
 
+    // LPDU conga line: left to right R1 > M1 > MT > H1 > H2 > OT > M2 > R2.
     private static readonly PartyRole[] Conga =
     [
-        PartyRole.RegenHealer, PartyRole.CasterDps, PartyRole.MeleeDpsA, PartyRole.MainTank,
-        PartyRole.OffTank, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.ShieldHealer,
+        PartyRole.PhysRangedDps, PartyRole.MeleeDpsA, PartyRole.MainTank, PartyRole.ShieldHealer,
+        PartyRole.RegenHealer, PartyRole.OffTank, PartyRole.MeleeDpsB, PartyRole.CasterDps,
     ];
     private const float CongaRow = 10.8f;
     private const float CongaGap = 2.6f;
@@ -29,8 +30,9 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
     private const float CrossingDeparture = 0.5f;
     private const float CrossingRadius = 8f;
 
-    private static readonly float[] SpreadHomes = [270f, 330f, 30f, 90f];
-    private static readonly float[] PairHomes = [204f, 156f];
+    // Spreads resolve at SW/SE; stacks resolve at NW/NE (LPDU).
+    private static readonly float[] SpreadHomes = [270f, 225f, 135f, 90f];
+    private static readonly float[] PairHomes = [330f, 30f];
 
     private const float Wall = 19f;
     private const float UnderTheOuterRing = 15.4f;

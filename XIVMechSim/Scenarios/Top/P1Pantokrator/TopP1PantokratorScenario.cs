@@ -48,10 +48,10 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 
     private SimWorld world = null!;
     private SimParty party = null!;
+    private TopP1PantokratorState state = null!;
     private SimEnemy? boss;
 
     private SimCharacter[]? diffuseTargets;
-    private List<SimCharacter>? waveCannonOrder;
 
     public string Name => "Pantokrator";
     public IPhase Phase => TopZone.P1;
@@ -118,6 +118,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
     {
         world = worldParam;
         party = worldParam.Party;
+        state = new TopP1PantokratorState(world.Rng, settingsWindow.Overrides);
+        if (selectedAi is { } idx && idx < AiStrats.Count)
+            ((IScenarioAi<TopP1PantokratorState>)AiStrats[idx]).Run(state, world);
 
         // Spawn Pantokrator boss at exact position from ACT log
         boss = world.SpawnEnemy(new EnemySpawnConfig(
@@ -130,7 +133,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
             Placement: BossPlacement));
 
         // Timeline anchor: Pantokrator cast starts at t=0
-        world.Events.Add(0f, () => boss?.Cast(ActionId.Pantokrator, animationLock: 2.1f));
+        world.Events.Add(0f, () => boss?.Cast(TopActions.Pantokrator));
 
         ScheduleDebuffs();
         ScheduleFlameThrowers();
@@ -139,7 +142,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         ScheduleLateCannons();
 
         // Enrage: Atomic Ray
-        world.Events.Add(58.69f, () => boss?.Cast(ActionId.AtomicRay, animationLock: 3.1f));
+        world.Events.Add(58.69f, () => boss?.Cast(TopActions.AtomicRay));
 
         // FadeOut despawns 1.3s later, matching logged 68.98 removal
         world.Events.Add(67.68f, () => boss?.FadeOut());
@@ -173,8 +176,8 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
             world.Events.Add(start, () =>
             {
                 var action = step == 0
-                    ? ActionId.FlameThrower_7B0D  // 31501 - first cast
-                    : ActionId.FlameThrower;      // 32368 - rotating casts
+                    ? TopActions.FlameThrower_7B0D  // 31501 - first cast
+                    : TopActions.P1FlameThrowerRot; // 32368 - rotating casts
 
                 // Log heading begins at 3.11 and advances +30° per pair.
                 // native = π - logHeading, hence the negative step here.
@@ -204,7 +207,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
                 {
                     // Pass a Vector3 location, not the character
                     boss?.CastFromHelper(
-                        ActionId.BallisticImpact,
+                        TopActions.BallisticImpact,
                         member.Position,
                         at: BossPlacement);
                 }
@@ -246,7 +249,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
             if (Living(slot) is not { } target) continue;
 
             boss?.CastFromHelper(
-                ActionId.GuidedMissileKyrios,
+                TopActions.GuidedMissileKyrios,
                 target,
                 at: target.Placement());
         }
@@ -257,7 +260,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
             if (Living(slot) is not { } target) continue;
 
             boss?.CastFromHelper(
-                ActionId.CondensedWaveCannonKyrios,
+                TopActions.CondensedWaveCannonKyrios,
                 target,
                 at: BossPlacement);
         }
@@ -266,7 +269,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
     private void ScheduleLateCannons()
     {
         // First three Wave Cannon helpers at 43.85
-        world.Events.Add(43.85f, () => FireWaveCannon(0));
+        world.Events.Add(43.85f, () => FireWaveCannon(state.WaveCannonSet1));
 
         // Diffuse Wave Cannon volleys (each volley = two cones)
         foreach (var volley in DiffuseVolleys)
@@ -276,7 +279,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         }
 
         // Remaining three Wave Cannons at 52.88
-        world.Events.Add(52.88f, () => FireWaveCannon(1));
+        world.Events.Add(52.88f, () => FireWaveCannon(state.WaveCannonSet2));
     }
 
     private void FireDiffuse(int index)
@@ -290,49 +293,23 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         if (boss is null || index >= targets.Length) return;
 
         boss.CastFromHelper(
-            ActionId.DiffuseWaveCannonKyrios,
+            TopActions.DiffuseWaveCannonKyrios,
             targets[index],
             at: BossPlacement);
     }
 
-    private void FireWaveCannon(int groupIndex)
+    private void FireWaveCannon(IReadOnlyList<PartyRole> set)
     {
-        var order = waveCannonOrder;
-
-        if (order is null)
+        foreach (var role in set)
         {
-            order = LivingMembers()
-                .Where(member => !IsTank(member))
-                .ToList();
+            if (party.Get(role) is not { } target || !target.IsAlive()) continue;
 
-            Shuffle(order);
-            waveCannonOrder = order;
-        }
-
-        // groupIndex 0 = first three non-tanks; groupIndex 1 = remaining three
-        foreach (var target in order.Skip(groupIndex * 3).Take(3))
-        {
             boss?.CastFromHelper(
-                ActionId.WaveCannonKyrios,
+                TopActions.WaveCannonKyrios,
                 target,
                 at: BossPlacement);
         }
     }
-
-    private void Shuffle(List<SimCharacter> order)
-    {
-        for (var i = order.Count - 1; i > 0; i--)
-        {
-            var j = world.Rng.Next(i + 1);
-            (order[i], order[j]) = (order[j], order[i]);
-        }
-    }
-
-    private static bool IsTank(SimCharacter member) =>
-        member is ISimPartyMember
-        {
-            Role: PartyRole.MainTank or PartyRole.OffTank
-        };
 
     private SimCharacter? Living(int slot) =>
         party.Get(slot) is { } member && member.IsAlive()
