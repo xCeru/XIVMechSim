@@ -28,7 +28,9 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
     private const float DepartureSpread = 0.5f;
     private const float UnhurriedDeparture = 2f;
     private const float CrossingDeparture = 0.5f;
-    private const float CrossingRadius = 8f;
+    // Paths that come within 12m of centre count as "crossing the middle" so bots leave earlier,
+    // ahead of the Wave Repeater rings (6m at t=15.06s, 6-12m at t=17.16s, 12-18m at t=19.21s).
+    private const float CrossingRadius = 12f;
 
     // Spreads resolve at SW/SE; stacks resolve at NW/NE (LPDU).
     private static readonly float[] SpreadHomes = [270f, 225f, 135f, 90f];
@@ -80,8 +82,14 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
 
     private float LeaveTheConga(Plan plan)
     {
-        var debuffDeparture = state.Spreads.Contains(plan.Role) ? 10.5f : state.Stacks.Contains(plan.Role) ? 11.1f : 12.9f;
+        var isSpread = state.Spreads.Contains(plan.Role);
+        var isStack = state.Stacks.Contains(plan.Role);
         var crossesTheMiddle = ClosestToCentre(planned[plan.Role], TopCompass.Point(Wall, plan.Home)) < CrossingRadius;
+        var debuffDeparture = isSpread ? 10.5f : isStack ? 11.1f : 12.9f;
+        // Unmarked bots whose path crosses the danger zone leave with the spreads (10.5s) so they
+        // clear the centre before Wave Repeater 1 (6m circle at t=15.06s).
+        if (!isSpread && !isStack && crossesTheMiddle)
+            debuffDeparture = 10.5f;
         return debuffDeparture + (crossesTheMiddle ? CrossingDeparture : UnhurriedDeparture);
     }
 
@@ -121,7 +129,7 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
     }
 
     private float HeadHomeToTheWall(float time, Plan plan, [CallerLineNumber] int line = 0)
-        => GoAlong(time, plan.Role, [TopCompass.Point(Wall, plan.Home)], 0.2f, line);
+        => GoAlong(time, plan.Role, [TopCompass.Point(Wall, plan.Home)], 0.2f, line, sprint: true);
 
     private void HugTheFirstHandsEdge(float time, Plan plan, [CallerLineNumber] int line = 0)
         => GoAlong(time, plan.Role, Arc(Wall, plan.Home, plan.Edge), 0f, line);
@@ -159,15 +167,13 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
         return new Plan(role, home, hand + side * HandEdge, hand + side * InsideTheHand, inset);
     }
 
-    private float GoAlong(float time, PartyRole role, IEnumerable<Vector2> waypoints, float jitter, int line)
+    private float GoAlong(float time, PartyRole role, IEnumerable<Vector2> waypoints, float jitter, int line, bool sprint = false)
     {
         var from = planned[role];
         var step = time + MovePrompt;
         foreach (var waypoint in waypoints)
         {
-            // If the direct path crosses the arena center, detour to route radius first so
-            // bots don't run through boss AoEs when crossing from one side to the other.
-            ai.Move(time + MovePrompt, () => AiMove.Single(role, waypoint), jitter, at: step, line: line);
+            ai.Move(time + MovePrompt, () => AiMove.Single(role, waypoint), jitter, arrivalTime: null, sprint: sprint, at: step, line: line);
             time += Vector2.Distance(from, waypoint) / AiManager.RunSpeed + 0.05f;
             from = waypoint;
             step = time + MovePrompt;
@@ -183,4 +189,3 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
         return Enumerable.Range(1, steps).Select(i => TopCompass.Point(radius, from + turn * i / steps)).ToList();
     }
 }
-
