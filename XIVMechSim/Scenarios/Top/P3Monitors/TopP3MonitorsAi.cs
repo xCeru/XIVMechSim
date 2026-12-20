@@ -12,14 +12,15 @@ namespace XIVMechSim.Scenarios.Top.P3Monitors;
 
 public sealed class TopP3MonitorsAi(bool automarkers) : IScenarioAi<TopP3MonitorsState>
 {
-    public string Name => automarkers ? "NA (automarkers)" : "NA";
+    public string Name => automarkers ? "LPDU (automarkers)" : "LPDU";
 
     private const float MovePrompt = 0.3f;
 
+    // Conga line north to south: H1 > H2 > T1 > T2 > M1 > M2 > R1 > R2 (LPDU).
     private static readonly PartyRole[] Conga =
     [
-        PartyRole.RegenHealer, PartyRole.CasterDps, PartyRole.MeleeDpsA, PartyRole.MainTank,
-        PartyRole.OffTank, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.ShieldHealer,
+        PartyRole.ShieldHealer, PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.OffTank,
+        PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps,
     ];
 
     private static readonly Vector2[] MonitorSpots = [new(9.5f, -8.4f), new(9.5f, 8.4f), new(-9.9f, 11.6f)];

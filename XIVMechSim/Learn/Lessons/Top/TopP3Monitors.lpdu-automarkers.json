@@ -1,6 +1,6 @@
 {
   "scenario": "TopP3MonitorsScenario",
-  "strat": "NA",
+  "strat": "LPDU (automarkers)",
   "sources": [
     {
       "label": "NAUR - P3: Omega Reconfigured (Final Omega) (Toolbox)",
@@ -20,7 +20,7 @@
       },
       "title": "Conga west of Omega",
       "cue": "Debuggers land",
-      "rule": "Line up north to south on the west side, 13m out: H1, caster, D1, MT, OT, D2, ranged, H2. Your place in the line decides your spot once the monitors are known.",
+      "rule": "Line up north to south on the west side, 13m out: H1, H2, MT, OT, M1, M2, R1, R2. Your place in the line decides your spot once the monitors are known.",
       "roles": {
         "RegenHealer": {
           "rule": "Stand near waymark 4, the north-west wall."
