@@ -1,6 +1,6 @@
 {
   "scenario": "TopP3IntermissionScenario",
-  "strat": "NA",
+  "strat": "LPDU",
   "sources": [
     {
       "label": "NAUR - P3: Omega Reconfigured (Final Omega) (Toolbox)",

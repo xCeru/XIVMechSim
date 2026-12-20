@@ -165,9 +165,12 @@ public sealed class TopP3IntermissionAi(bool automarkers) : IScenarioAi<TopP3Int
         var step = time + MovePrompt;
         foreach (var waypoint in waypoints)
         {
+            // If the direct path crosses the arena center, detour to route radius first so
+            // bots don't run through boss AoEs when crossing from one side to the other.
             ai.Move(time + MovePrompt, () => AiMove.Single(role, waypoint), jitter, at: step, line: line);
             time += Vector2.Distance(from, waypoint) / AiManager.RunSpeed + 0.05f;
             from = waypoint;
+            step = time + MovePrompt;
         }
         planned[role] = from;
         return time;
