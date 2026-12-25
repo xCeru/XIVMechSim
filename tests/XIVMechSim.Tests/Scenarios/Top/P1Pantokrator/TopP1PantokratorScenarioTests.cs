@@ -13,7 +13,7 @@ public class TopP1PantokratorScenarioTests
 {
     private const float GroupsInPlace = 6.5f;
     private const float DebuffsAreOut = 6f;
-    private const float FirstConesLand = 10.7f;
+    private const float SecondConesShow = 11.2f;
     private const float TanksInPlace = 43f;
 
     private static readonly PartyRole[] Group1 = [MainTank, MeleeDpsA, PhysRangedDps, RegenHealer];
@@ -64,6 +64,28 @@ public class TopP1PantokratorScenarioTests
             Assert.That(MathF.Sin((axes[step] - cones - (clockwise ? 30 : -30) * step) * MathF.PI / 180f), Is.EqualTo(0f).Within(0.04f), $"step {step}");
     }
 
+    // Casts overlap two at a time, but a pair's telegraph only shows once the pair before it has gone.
+    [Test]
+    public void OnlyOnePairOfConesShowsAtATime()
+    {
+        var shown = 0;
+        var overlapping = new List<float>();
+        var run = ScenarioRun.Execute(typeof(TopP1PantokratorScenario), 0, 1, new ScenarioRunOptions
+        {
+            Probe = p =>
+            {
+                var telegraphs = p.World.Children.OfType<SimEnemy>().Count(e =>
+                    e.IsCasting && e.CastActionId is ActionId.FlameThrower or ActionId.FlameThrower_7B0D
+                    && e.Casting.Progress * e.Casting.Total >= e.Casting.OmenDelay);
+                shown = Math.Max(shown, telegraphs);
+                if (telegraphs > 2) overlapping.Add(p.Time);
+            },
+        });
+        Assert.That(run.Passed, run.ToString());
+        Assert.That(shown, Is.GreaterThanOrEqualTo(2));
+        Assert.That(overlapping, Is.Empty);
+    }
+
     [TestCase(0, 90f)]
     [TestCase(30, -30f)]
     [TestCase(60, 0f)]
@@ -73,7 +95,7 @@ public class TopP1PantokratorScenarioTests
     public void TheFirstSafeSpotFollowsTheMarkersAndNotTheDirection(int cones, float groupOne)
     {
         foreach (var clockwise in new[] { true, false })
-            AtTime(FirstConesLand, [MainTank, OffTank, RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps], p =>
+            AtTime(SecondConesShow, [MainTank, OffTank, RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps], p =>
             {
                 foreach (var role in Enum.GetValues<PartyRole>())
                 {

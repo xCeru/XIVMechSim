@@ -191,13 +191,14 @@ public static class TopActions
         ],
     };
 
-    public static readonly EnemyAction FlameThrower_7B0D = P1FlameThrower(ActionId.FlameThrower_7B0D);
+    public static readonly EnemyAction FlameThrower_7B0D = P1FlameThrower(ActionId.FlameThrower_7B0D, omenDelay: 0f);
 
-    public static readonly EnemyAction P1FlameThrowerRot = P1FlameThrower(ActionId.FlameThrower);
+    // The casts overlap, but each telegraph only shows once the pair before it has gone off.
+    public static readonly EnemyAction P1FlameThrowerRot = P1FlameThrower(ActionId.FlameThrower, omenDelay: 2f);
 
-    private static EnemyAction P1FlameThrower(uint actionId) => new(actionId)
+    private static EnemyAction P1FlameThrower(uint actionId, float omenDelay) => new(actionId)
     {
-        Cast = new() { AnimationLock = 1.1f },
+        Cast = new() { AnimationLock = 1.1f, OmenDelay = omenDelay },
 
         // Half-angle: 30°, producing the full 60° cone.
         Area = new() { Size = MathF.PI / 6f },

@@ -29,7 +29,7 @@ public sealed class TopP1PantokratorAi : IScenarioAi<TopP1PantokratorState>
 
     private static readonly float[] RotateTimes =
     [
-        10.76f, 12.78f, 14.79f, 16.80f, 18.77f, 20.79f, 22.80f,
+        11.40f, 12.78f, 14.79f, 16.80f, 18.77f, 20.79f, 22.80f,
         24.77f, 26.78f, 28.79f, 30.80f, 32.81f, 34.77f,
     ];
 
