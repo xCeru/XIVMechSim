@@ -10,17 +10,22 @@ public static class TopLightParties
 {
     private static readonly PartyRole[] Left = [PartyRole.RegenHealer, PartyRole.CasterDps, PartyRole.MeleeDpsA, PartyRole.MainTank];
 
+    public static readonly IReadOnlyList<PartyRole> LpduGroup1 = [PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps, PartyRole.RegenHealer];
+
     public static bool IsLeft(PartyRole role) => Left.Contains(role);
 
     // P1's In Line flex: when both holders of a number share a light party, the one nearer the
     // middle of the conga swaps (H1 < R1 < M1 < T1 / T2 > M2 > R2 > H2). True = left party.
-    public static Dictionary<PartyRole, bool> SplitByInLine(Func<int, IEnumerable<PartyRole>> withNumber)
+    public static Dictionary<PartyRole, bool> SplitByInLine(Func<int, IEnumerable<PartyRole>> withNumber) => SplitByInLine(withNumber, Left);
+
+    // The same flex between any two light parties; `first` lists one of them, and true = that one.
+    public static Dictionary<PartyRole, bool> SplitByInLine(Func<int, IEnumerable<PartyRole>> withNumber, IReadOnlyList<PartyRole> first)
     {
         var left = new Dictionary<PartyRole, bool>();
         for (var number = 1; number <= 4; number++)
         {
             var pair = withNumber(number).ToArray();
-            var home = pair.Select(role => Left.Contains(role)).ToArray();
+            var home = pair.Select(role => first.Contains(role)).ToArray();
             if (home[0] != home[1])
             {
                 left[pair[0]] = home[0];

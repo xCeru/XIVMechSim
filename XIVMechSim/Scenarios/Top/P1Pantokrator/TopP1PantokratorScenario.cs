@@ -29,7 +29,7 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         21.12f, 23.13f, 25.14f, 27.15f, 29.16f, 31.12f, 33.13f,
     ];
 
-    // Ballistic Impact cast starts (10 waves)
+    // Ballistic Impact cast starts
     private static readonly float[] BallisticImpactStarts =
     [
         14.63f, 16.65f, 18.66f, 20.67f, 22.64f,
@@ -51,6 +51,8 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
     private TopP1PantokratorState state = null!;
     private SimEnemy? boss;
 
+    public TopP1PantokratorState? LastState { get; private set; }
+
     private SimCharacter[]? diffuseTargets;
 
     public string Name => "Pantokrator";
@@ -69,10 +71,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 
     private readonly TopP1PantokratorSettingsWindow settingsWindow = new();
 
-    // Debuff groups matching the ACT log assignments
+    // One In Line number's debuffs.
     private sealed record DebuffGroup(
-        int SlotA,
-        int SlotB,
+        int Number,
         ushort LineStatus,
         ushort MissileStatus,
         int MissileSeconds,
@@ -82,20 +83,13 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
 
     private static readonly DebuffGroup[] DebuffGroups =
     [
-        // First pair (slots 0,1): FirstInLine, 12s missile, 24s cannon
-        new(0, 1, StatusId.FirstInLine, StatusId.GuidedMissileKyrios12s, 12,
+        new(1, StatusId.FirstInLine, StatusId.GuidedMissileKyrios12s, 12,
             StatusId.CondensedWaveCannonKyrios24s, 24, 4.97f),
-
-        // Second pair (slots 2,3): SecondInLine, 18s missile, 30s cannon
-        new(2, 3, StatusId.SecondInLine, StatusId.GuidedMissileKyrios18s, 18,
+        new(2, StatusId.SecondInLine, StatusId.GuidedMissileKyrios18s, 18,
             StatusId.CondensedWaveCannonKyrios30s, 30, 4.97f),
-
-        // Third pair (slots 4,5): ThirdInLine, 24s missile, 12s cannon
-        new(4, 5, StatusId.ThirdInLine, StatusId.GuidedMissileKyrios24s, 24,
+        new(3, StatusId.ThirdInLine, StatusId.GuidedMissileKyrios24s, 24,
             StatusId.CondensedWaveCannonKyrios12s, 12, 4.97f),
-
-        // Fourth pair (slots 6,7): FourthInLine, 30s missile, 18s cannon
-        new(6, 7, StatusId.FourthInLine, StatusId.GuidedMissileKyrios30s, 30,
+        new(4, StatusId.FourthInLine, StatusId.GuidedMissileKyrios30s, 30,
             StatusId.CondensedWaveCannonKyrios18s, 18, 5.01f),
     ];
 
@@ -118,7 +112,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
     {
         world = worldParam;
         party = worldParam.Party;
-        state = new TopP1PantokratorState(world.Rng, settingsWindow.Overrides);
+        state = new TopP1PantokratorState(world.Rng, party, settingsWindow.Overrides);
+        LastState = state;
+        diffuseTargets = null;
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<TopP1PantokratorState>)AiStrats[idx]).Run(state, world);
 
@@ -141,11 +137,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         ScheduleKyriosWaves();
         ScheduleLateCannons();
 
-        // Enrage: Atomic Ray
+        // The enrage: the boss falls just before it goes off, as for a party that clears.
         world.Events.Add(58.69f, () => boss?.Cast(TopActions.AtomicRay));
-
-        // FadeOut despawns 1.3s later, matching logged 68.98 removal
-        world.Events.Add(67.68f, () => boss?.FadeOut());
+        world.Events.Add(63.20f, () => boss?.Defeat());
     }
 
     private void ScheduleDebuffs()
@@ -154,9 +148,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         {
             world.Events.Add(group.ApplyAt, () =>
             {
-                foreach (var slot in Slots(group))
+                foreach (var role in state.WithNumber(group.Number))
                 {
-                    if (Living(slot) is not { } member) continue;
+                    if (Living(role) is not { } member) continue;
 
                     member.AddStatus(group.LineStatus, 9999f);
                     member.AddStatus(group.MissileStatus, group.MissileSeconds);
@@ -179,9 +173,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
                     ? TopActions.FlameThrower_7B0D  // 31501 - first cast
                     : TopActions.P1FlameThrowerRot; // 32368 - rotating casts
 
-                // Log heading begins at 3.11 and advances +30° per pair.
-                // native = π - logHeading, hence the negative step here.
-                var rotation = MathF.PI - 3.11f - step * MathF.PI / 6f;
+                var turned = state.FirstCones + (state.Clockwise ? 30f : -30f) * step;
+                // Rotation runs counter-clockwise from south, bearings clockwise from north.
+                var rotation = BossPlacement.Rotation - turned * MathF.PI / 180f;
 
                 // First cone
                 boss?.CastFromHelper(
@@ -230,23 +224,23 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
     private void ClearKyriosDebuffs(KyriosWave wave)
     {
         var missileGroup = DebuffGroups[wave.MissileGroup];
-        foreach (var slot in Slots(missileGroup))
+        foreach (var role in state.WithNumber(missileGroup.Number))
         {
-            RemoveStatus(slot, missileGroup.MissileStatus);
-            RemoveStatus(slot, missileGroup.LineStatus);
+            RemoveStatus(role, missileGroup.MissileStatus);
+            RemoveStatus(role, missileGroup.LineStatus);
         }
 
         var cannonGroup = DebuffGroups[wave.CannonGroup];
-        foreach (var slot in Slots(cannonGroup))
-            RemoveStatus(slot, cannonGroup.CannonStatus);
+        foreach (var role in state.WithNumber(cannonGroup.Number))
+            RemoveStatus(role, cannonGroup.CannonStatus);
     }
 
     private void FireKyriosWave(KyriosWave wave)
     {
         // Guided Missile: circle centered on the missile holder
-        foreach (var slot in Slots(DebuffGroups[wave.MissileGroup]))
+        foreach (var role in state.WithNumber(DebuffGroups[wave.MissileGroup].Number))
         {
-            if (Living(slot) is not { } target) continue;
+            if (Living(role) is not { } target) continue;
 
             boss?.CastFromHelper(
                 TopActions.GuidedMissileKyrios,
@@ -255,9 +249,9 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         }
 
         // Condensed Wave Cannon: 50y x 6y stack line from boss through cannon holder
-        foreach (var slot in Slots(DebuffGroups[wave.CannonGroup]))
+        foreach (var role in state.WithNumber(DebuffGroups[wave.CannonGroup].Number))
         {
-            if (Living(slot) is not { } target) continue;
+            if (Living(role) is not { } target) continue;
 
             boss?.CastFromHelper(
                 TopActions.CondensedWaveCannonKyrios,
@@ -311,33 +305,32 @@ public sealed class TopP1PantokratorScenario : IMultiplayerReplayable
         }
     }
 
-    private SimCharacter? Living(int slot) =>
-        party.Get(slot) is { } member && member.IsAlive()
+    private SimCharacter? Living(PartyRole role) =>
+        party.Get(role) is { } member && member.IsAlive()
             ? member
             : null;
 
     private IEnumerable<SimCharacter> LivingMembers()
     {
-        for (var slot = 0; slot < 8; slot++)
-            if (Living(slot) is { } member)
+        foreach (var role in PerRole.All)
+            if (Living(role) is { } member)
                 yield return member;
     }
 
-    private void RemoveStatus(int slot, ushort statusId)
+    private void RemoveStatus(PartyRole role, ushort statusId)
     {
-        if (party.Get(slot) is { } member)
+        if (party.Get(role) is { } member)
             member.RemoveStatus(statusId);
     }
 
-    private static IEnumerable<int> Slots(DebuffGroup group)
-    {
-        yield return group.SlotA;
-        yield return group.SlotB;
-    }
-
     public MpMessage? BuildReplayStateMessage()
-        => null;
+        => LastState is { } s ? new TopP1PantokratorAiReplayStateMessage(s.InLine.List, s.FirstCones, s.Clockwise) : null;
 
     public object? StartReplay(MpMessage message, int aiIndex, PartyRole myRole, SimWorld replayWorld)
-        => null;
+    {
+        if (message is not TopP1PantokratorAiReplayStateMessage msg) return null;
+        if (TopP1PantokratorState.FromNetworkReplay(replayWorld.Party, msg.InLine, msg.FirstCones, msg.Clockwise) is not { } shadowState) return null;
+        ((IScenarioAi<TopP1PantokratorState>)AiStrats[aiIndex]).Run(shadowState, replayWorld);
+        return shadowState;
+    }
 }

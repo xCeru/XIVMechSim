@@ -16,6 +16,11 @@ public static class TopActions
         .VulnerableTo(StatusId.MagicVulnerabilityUpMini, minStacks: 2);
 
 
+    private static readonly VulnSpec MagicVulnsShortOfAnInvuln = VulnSpec.None
+        .VulnerableTo(StatusId.MagicVulnerabilityUp, requiredMitigation: 1f)
+        .VulnerableTo(StatusId.VulnerabilityUp)
+        .VulnerableTo(StatusId.MagicVulnerabilityUpMini, minStacks: 2);
+
     internal static readonly RuinSpec ComeRuin = new((2, StatusId.TwiceComeRuin), (3, StatusId.TriceComeRuin));
 
     // -- Sword/shield/leg/staff body forms --
@@ -239,7 +244,8 @@ public static class TopActions
 
         Effects =
         [
-            Damage(MagicVulns, TankBuster),
+            // Both cones hit a stacked pair of tanks, who live through it on their invulns.
+            Damage(MagicVulnsShortOfAnInvuln, TankBuster),
             ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f),
         ],
         DeathExplanation = "hit by Diffuse Wave Cannon Kyrios",

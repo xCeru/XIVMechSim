@@ -56,6 +56,7 @@ namespace XIVMechSim.Multiplayer;
 [JsonDerivedType(typeof(TopP2PartySynergyAiReplayStateMessage), "topP2PsAiReplayState")]
 [JsonDerivedType(typeof(TopP5SigmaAiReplayStateMessage), "topP5SigmaAiReplayState")]
 [JsonDerivedType(typeof(TopP1ProgramLoopAiReplayStateMessage), "topP1ProgramLoopAiReplayState")]
+[JsonDerivedType(typeof(TopP1PantokratorAiReplayStateMessage), "topP1PantokratorAiReplayState")]
 [JsonDerivedType(typeof(TopP3MonitorsAiReplayStateMessage), "topP3MonitorsAiReplayState")]
 [JsonDerivedType(typeof(TopP3IntermissionAiReplayStateMessage), "topP3IntermissionAiReplayState")]
 [JsonDerivedType(typeof(TopP3HelloWorldAiReplayStateMessage), "topP3HelloWorldAiReplayState")]
@@ -461,6 +462,9 @@ public sealed record ActedMessage(Guid PeerId, PlayerActionStep Step, ActionType
 // The whole state surface; tower sets travel flattened, two cardinals per set.
 public sealed record TopP1ProgramLoopAiReplayStateMessage(
     PartyRole[] InLine, int[] TowerCardinals, int[] TowerShifts, PartyRole[] FirstTetherHolders) : MpMessage, IScenarioReplayStateMessage;
+
+// The subset TopP1PantokratorAi reads.
+public sealed record TopP1PantokratorAiReplayStateMessage(PartyRole[] InLine, int FirstCones, bool Clockwise) : MpMessage, IScenarioReplayStateMessage;
 
 // The whole state surface; each CleaveSide travels as a bool naming the static instance.
 public sealed record TopP3MonitorsAiReplayStateMessage(bool BossIsLeft, PartyRole[] Monitors, bool[] MonitorsAreLeft) : MpMessage, IScenarioReplayStateMessage;

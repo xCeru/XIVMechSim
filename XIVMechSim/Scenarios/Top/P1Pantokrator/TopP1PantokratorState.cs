@@ -3,65 +3,56 @@ using System.Collections.Generic;
 using System.Linq;
 using XIVMechSim.Core.Game;
 using XIVMechSim.Core.Game.Party;
-using XIVMechSim.Scenarios;
+using XIVMechSim.Core.SimObjects;
 
 namespace XIVMechSim.Scenarios.Top.P1Pantokrator;
 
-// State for the Pantokrator P1 mechanic. Rolls the In Line assignment (1-4, two players
-// each) for the debuffs applied at the Pantokrator resolve, and the two Wave Cannon
-// Kyrios sets (3 non-tanks each) so the scenario and the AI agree on who stands where.
 public sealed class TopP1PantokratorState
 {
-    private readonly List<PartyRole> inLineOrder = new();
+    // The first pair points along this bearing and the opposite one, so half a circle covers every start.
+    public static readonly IReadOnlyList<int> ConeBearings = [0, 30, 60, 90, 120, 150];
 
-    public TopP1PantokratorState(Rng rng, TopP1PantokratorStateOverrides overrides)
+    public int FirstCones { get; }
+    public bool Clockwise { get; }
+
+    // InLine[2k] and InLine[2k + 1] are In Line k + 1.
+    public RoleList InLine { get; }
+
+    // Three non-tanks each.
+    public IReadOnlyList<PartyRole> WaveCannonSet1 { get; } = [];
+    public IReadOnlyList<PartyRole> WaveCannonSet2 { get; } = [];
+
+    public TopP1PantokratorState(Rng rng, SimParty party, TopP1PantokratorStateOverrides overrides)
     {
-        // Assign In Line numbers 1-4, two players each. inLineOrder[2k] and
-        // inLineOrder[2k + 1] are In Line k + 1.
-        var roles = rng.Shuffle(Enum.GetValues<PartyRole>()).ToList();
-        inLineOrder.AddRange(roles);
-
-        // Override with user settings if provided
-        if (overrides.InLine.AnySet)
+        InLine = new RoleListBuilder
         {
-            var forced = overrides.InLine.Resolve(PartyRole.MainTank);
-            foreach (var kvp in forced)
-            {
-                if (kvp.Value is < 1 or > 4) continue;
-                var slot = 2 * (kvp.Value - 1);
-                // Swap whoever currently holds that slot with the forced role.
-                var other = inLineOrder[slot];
-                var mine = inLineOrder.IndexOf(kvp.Role);
-                inLineOrder[slot] = kvp.Role;
-                inLineOrder[mine] = other;
-            }
-        }
+            Slots = overrides.InLine.Resolve(party.PlayerRole)
+                             .Where(r => r.Value is >= 1 and <= 4)
+                             .ToDictionary(r => r.Role, r => new[] { 2 * r.Value - 2, 2 * r.Value - 1 }),
+        }.Build(rng, party);
 
-        // Wave Cannon Kyrios: two sets of 3 non-tanks each, rolled once so a seed
-        // reproduces the run and the AI can position the marked players.
-        var nonTanks = inLineOrder.Where(role => role is not (PartyRole.MainTank or PartyRole.OffTank)).ToList();
-        var shuffled = rng.Shuffle(nonTanks).ToList();
-        WaveCannonSet1 = [shuffled[0], shuffled[1], shuffled[2]];
-        WaveCannonSet2 = [shuffled[3], shuffled[4], shuffled[5]];
+        var marked = rng.Shuffle(PerRole.All.Where(role => role is not (PartyRole.MainTank or PartyRole.OffTank))).ToList();
+        WaveCannonSet1 = marked.Take(3).ToList();
+        WaveCannonSet2 = marked.Skip(3).ToList();
+
+        var rolledCones = rng.NextObj(ConeBearings.ToArray());
+        var rolledClockwise = rng.NextBool();
+        FirstCones = overrides.FirstCones is { } forced && ConeBearings.Contains(forced) ? forced : rolledCones;
+        Clockwise = overrides.Clockwise ?? rolledClockwise;
     }
 
-    public int NumberOf(PartyRole role)
+    private TopP1PantokratorState(SimParty party, PartyRole[] inLine, int firstCones, bool clockwise)
     {
-        var index = inLineOrder.IndexOf(role);
-        return index < 0 ? 0 : index / 2 + 1;
+        InLine = new RoleList(party, inLine);
+        FirstCones = firstCones;
+        Clockwise = clockwise;
     }
 
-    public IEnumerable<PartyRole> WithNumber(int number)
-    {
-        var slot = 2 * (number - 1);
-        if (slot + 1 < inLineOrder.Count)
-        {
-            yield return inLineOrder[slot];
-            yield return inLineOrder[slot + 1];
-        }
-    }
+    // Without the Wave Cannon sets, which no strat reads.
+    public static TopP1PantokratorState? FromNetworkReplay(SimParty party, PartyRole[]? inLine, int firstCones, bool clockwise)
+        => inLine is { Length: 8 } && inLine.Distinct().Count() == 8 && inLine.All(Enum.IsDefined) && ConeBearings.Contains(firstCones)
+            ? new(party, inLine, firstCones, clockwise)
+            : null;
 
-    // The two Wave Cannon Kyrios sets: set 1 fires at 43.85, set 2 at 52.88.
-    public IReadOnlyList<PartyRole> WaveCannonSet1 { get; }
-    public IReadOnlyList<PartyRole> WaveCannonSet2 { get; }
+    public IEnumerable<PartyRole> WithNumber(int number) => [InLine[2 * number - 2], InLine[2 * number - 1]];
 }
