@@ -565,6 +565,18 @@
   ],
   "TopP3MonitorsScenario": [
     {
+      "url": "https://ff14.toolboxgaming.space/?id=736282987145761&preview=1",
+      "layout": "Omega",
+      "credits": "LPDU (Light PF monitors v1.2 by Anne Si @ Phoenix)",
+      "strat": "LPDU"
+    },
+    {
+      "url": "https://ff14.toolboxgaming.space/?id=736282987145761&preview=1",
+      "layout": "Omega",
+      "credits": "LPDU (Light PF monitors v1.2 by Anne Si @ Phoenix)",
+      "strat": "LPDU (automarkers)"
+    },
+    {
       "url": "https://ff14.toolboxgaming.space/?id=243183080764761&preview=1",
       "credits": "NAUR (P3: Omega Reconfigured (Final Omega) (Toolbox))"
     },

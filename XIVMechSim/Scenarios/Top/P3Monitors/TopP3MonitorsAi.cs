@@ -23,8 +23,8 @@ public sealed class TopP3MonitorsAi(bool automarkers) : IScenarioAi<TopP3Monitor
         PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps,
     ];
 
-    private static readonly Vector2[] MonitorSpots = [new(9.5f, -8.4f), new(9.5f, 8.4f), new(-9.9f, 11.6f)];
-    private static readonly Vector2[] OtherSpots = [new(-1.4f, -18.3f), new(-8f, -12f), new(-16.5f, -4.2f), new(-16.8f, 5f), new(-1.7f, 18.3f)];
+    private static readonly Vector2[] MonitorSpotsForWestCleave = [new(9.2f, -11.3f), new(-9.1f, -7.8f), new(-9.2f, 8.4f)];
+    private static readonly Vector2[] OtherSpotsForWestCleave = [new(1.8f, -15.4f), new(12.4f, -3.9f), new(12.5f, 4.5f), new(5.6f, 10.1f), new(2f, 17.4f)];
     private static readonly Vector2 MainTankBesideOmega = new(-1.5f, -11f);
     private static readonly Vector2 MainTankNorth = new(0f, -15.5f);
 
@@ -74,8 +74,8 @@ public sealed class TopP3MonitorsAi(bool automarkers) : IScenarioAi<TopP3Monitor
     private Vector2 LayoutSpot(PartyRole role)
     {
         var monitors = MonitorsNorthToSouth();
-        var spot = monitors.Contains(role) ? MonitorSpots[monitors.IndexOf(role)] : OtherSpots[OthersNorthToSouth().IndexOf(role)];
-        return state.BossSide == CleaveSide.Left ? spot with { X = -spot.X } : spot;
+        var spot = monitors.Contains(role) ? MonitorSpotsForWestCleave[monitors.IndexOf(role)] : OtherSpotsForWestCleave[OthersNorthToSouth().IndexOf(role)];
+        return state.BossSide == CleaveSide.Right ? spot with { X = -spot.X } : spot;
     }
 
     private static IAiMove MainTankReturnsToOmega() => AiMove.Single(PartyRole.MainTank, MainTankBesideOmega);
@@ -97,9 +97,9 @@ public sealed class TopP3MonitorsAi(bool automarkers) : IScenarioAi<TopP3Monitor
     {
         var cleave = monitor switch
         {
-            0 => 0f,
-            1 => 180f,
-            _ => state.BossSide == CleaveSide.Left ? 90f : 270f,
+            0 => state.BossSide == CleaveSide.Left ? 90f : 270f,
+            1 => 0f,
+            _ => 180f,
         };
         var side = state.MonitorSides[state.Monitors.ToList().IndexOf(MonitorsNorthToSouth()[monitor])];
         var facing = side == CleaveSide.Right ? cleave - 90f : cleave + 90f;

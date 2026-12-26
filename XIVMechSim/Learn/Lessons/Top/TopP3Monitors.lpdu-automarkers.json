@@ -3,12 +3,8 @@
   "strat": "LPDU (automarkers)",
   "sources": [
     {
-      "label": "NAUR - P3: Omega Reconfigured (Final Omega) (Toolbox)",
-      "url": "https://ff14.toolboxgaming.space/?id=243183080764761&preview=1"
-    },
-    {
-      "label": "NAUR - P3: Omega Reconfigured (Final Omega) (Slides)",
-      "url": "https://docs.google.com/presentation/d/1ncZ3riDOf056wxkCAFto3aX-4TWOMVO4gFfrQkQNMdY/edit?usp=sharing"
+      "label": "LPDU - Light PF monitors v1.2 (Toolbox)",
+      "url": "https://ff14.toolboxgaming.space/?id=736282987145761&preview=1"
     }
   ],
   "steps": [
@@ -22,20 +18,11 @@
       "cue": "Debuggers land",
       "rule": "Line up north to south on the west side, 13m out: H1, H2, MT, OT, M1, M2, R1, R2. Your place in the line decides your spot once the monitors are known.",
       "roles": {
-        "RegenHealer": {
-          "rule": "Stand near waymark 4, the north-west wall."
-        },
         "ShieldHealer": {
-          "rule": "Stand near waymark 3, the south-west wall."
-        },
-        "MeleeDpsB": {
-          "rule": "Go to 13m west of the centre."
-        },
-        "PhysRangedDps": {
-          "rule": "Go to 15m south-west of the centre."
+          "rule": "Stand at the north end, near waymark 4."
         },
         "CasterDps": {
-          "rule": "Go to 15m north-west of the centre."
+          "rule": "Stand at the south end, near waymark 3."
         }
       },
       "tolerance": 1.5,
@@ -50,7 +37,7 @@
       },
       "title": "Head for your layout spot",
       "cue": "Omega starts Oversampled Wave Cannon",
-      "rule": "Monitor players go to the side Omega's cannon covers (east for the right-hand cast, west for the left): first in line to the north corner, second to the south corner, third south on the far side. Everyone else spreads on the other side in line order: north, north corner, two along the wall, south.",
+      "rule": "Count monitors and non-monitors separately, north to south. Monitors: first to the north corner opposite Omega's cannon, second to the north corner on the cannon's side, third to the south corner on the cannon's side. Everyone else goes to the safe half: first north, second and third beside the cardinal, fourth south near Omega, fifth south at the wall.",
       "tolerance": 2.5,
       "skip": false
     },
@@ -63,7 +50,7 @@
       },
       "title": "Settle on your spot",
       "cue": "Oversampled Wave Cannon is about to go off",
-      "rule": "Finish the last steps onto your spot. Monitors face so their beam points away from the party.",
+      "rule": "Finish the last steps onto your spot. Aim your monitor: first away from Omega's cannon, second north, third south, so each hits exactly two players.",
       "tolerance": 2.0,
       "skip": false
     },
@@ -103,22 +90,33 @@
     }
   ],
   "toolbox": {
-    "planId": "243183080764761+stgy-5b80c73a",
+    "planId": "736282987145761",
     "roleMap": {
-      "OffTank": "tank1",
-      "MainTank": "tank2",
       "ShieldHealer": "healer1",
-      "PhysRangedDps": "healer2",
-      "RegenHealer": "dps1",
-      "CasterDps": "dps2",
+      "RegenHealer": "healer2",
+      "MainTank": "tank2",
+      "OffTank": "tank1",
+      "MeleeDpsA": "dps2",
       "MeleeDpsB": "dps3",
-      "MeleeDpsA": "dps4"
+      "PhysRangedDps": "dps1",
+      "CasterDps": "dps4"
     },
     "steps": {
-      "TopP3MonitorsAi@12.02-12.99": 16
+      "TopP3MonitorsAi@1.3": 1,
+      "TopP3MonitorsAi@12.02-12.99": 4,
+      "TopP3MonitorsAi@15.81-16.7": 5
     },
     "exampleSeed": 1,
-    "residual": 2.221884
+    "example": {
+      "BossSide": "Left",
+      "Monitor": "[(MainTank,false),(OffTank,true),(RegenHealer,false),(ShieldHealer,false),(MeleeDpsA,true),(MeleeDpsB,false),(PhysRangedDps,true),(CasterDps,false)]"
+    },
+    "residual": 2.03,
+    "pages": [
+      2,
+      3,
+      6
+    ]
   },
   "draft": true
 }
